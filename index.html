@@ -1,0 +1,4695 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sofra — Diyet, Tarif ve Alışveriş Planlayıcı</title>
+  <style>
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap");
+
+:root {
+  /* 21st.dev Warm Editorial Palette */
+  --canvas: #f7f6f2;
+  --surface: #ffffff;
+  --surface-subtle: #faf9f6;
+  --surface-muted: #f1efe9;
+  --border: #e6e4dd;
+  --border-strong: rgba(24, 24, 27, 0.14);
+  --divider: #f0eee8;
+
+  --ink: #18181b;
+  --ink-secondary: #52525b;
+  --ink-muted: #71717a;
+
+  --botanical: #2f5e4e;
+  --botanical-soft: #ecf3f0;
+  --terracotta: #c2593f;
+  --terracotta-soft: #faeee9;
+  --amber: #a16207;
+  --amber-soft: #fef6e4;
+  --slate: #334155;
+  --slate-soft: #eef2f6;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+
+  --shadow-xs: 0 1px 2px rgba(24, 24, 27, 0.04);
+  --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.04), 0 8px 24px -10px rgba(24, 24, 27, 0.08);
+  --shadow-float: 0 12px 32px -12px rgba(24, 24, 27, 0.14), 0 2px 6px rgba(24, 24, 27, 0.05);
+
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, p {
+  margin: 0;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Icons */
+.ic {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.ic svg {
+  width: 100%;
+  height: 100%;
+}
+.ic-sm { width: 14px; height: 14px; }
+.ic-lg { width: 18px; height: 18px; }
+
+/* ==================== APP SHELL (Collapsible Sidebar + Main) ==================== */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 248px;
+  flex-shrink: 0;
+  background: var(--surface-subtle);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 18px 14px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  transition: width 220ms var(--ease), padding 220ms var(--ease);
+}
+
+.sidebar.collapsed {
+  width: 72px;
+  padding: 18px 10px;
+}
+
+.sidebar.collapsed .hide-collapsed {
+  display: none;
+}
+
+.sidebar-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px 18px;
+  border-bottom: 1px solid var(--divider);
+  margin-bottom: 16px;
+}
+
+.brand-mark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-emblem {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--ink);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.brand-name {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+}
+
+.brand-tag {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  border: 1px solid var(--border);
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.icon-btn {
+  width: 30px;
+  height: 30px;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: var(--radius-sm);
+  color: var(--ink-muted);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+.icon-btn:hover {
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+
+.nav-section-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  padding: 0 10px 8px;
+}
+
+.side-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.nav-item {
+  width: 100%;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 10px;
+  padding: 9px 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  text-align: left;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.nav-item:hover {
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+
+.nav-item.active {
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  border-color: var(--border);
+  box-shadow: var(--shadow-xs);
+}
+
+.nav-count {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  background: var(--surface-muted);
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.nav-item.active .nav-count {
+  background: var(--botanical-soft);
+  color: var(--botanical);
+}
+
+/* Sidebar Agent Roster */
+.sidebar-roster {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--divider);
+}
+
+.roster-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 6px;
+}
+
+.roster-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  padding: 4px 4px;
+}
+
+.roster-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+.dot-botanical { background: var(--botanical); }
+.dot-terracotta { background: var(--terracotta); }
+.dot-slate { background: var(--slate); }
+.dot-ink { background: var(--ink); }
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 14px;
+  border-top: 1px solid var(--divider);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* ==================== MAIN WORKSPACE ==================== */
+.workspace {
+  flex: 1;
+  min-width: 0;
+  padding: 28px 34px 96px;
+  max-width: 1160px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.workspace-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.eyebrow {
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--botanical);
+  margin-bottom: 4px;
+}
+
+.editorial-title {
+  font-family: var(--font-serif);
+  font-size: 36px;
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.editorial-sub {
+  color: var(--ink-secondary);
+  font-size: 14px;
+  margin-top: 6px;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 150ms var(--ease);
+  white-space: nowrap;
+}
+
+.btn-dark {
+  background: var(--ink);
+  color: #fff;
+}
+.btn-dark:hover {
+  background: #2d2d32;
+}
+
+.btn-outline {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--border);
+  box-shadow: var(--shadow-xs);
+}
+.btn-outline:hover {
+  background: var(--surface-subtle);
+  border-color: var(--border-strong);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink-secondary);
+}
+.btn-ghost:hover {
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+
+.btn-botanical {
+  background: var(--botanical-soft);
+  color: var(--botanical);
+  border-color: rgba(47, 94, 78, 0.18);
+}
+.btn-botanical:hover {
+  background: #dfece7;
+}
+
+.btn-sm {
+  padding: 6px 10px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+
+.btn-pill {
+  border-radius: 999px;
+}
+
+/* ==================== 21ST.DEV AI PROMPT INPUT BAR ==================== */
+.prompt-wrapper {
+  margin-bottom: 24px;
+}
+
+.prompt-shell {
+  background: var(--surface);
+  border: 1px solid rgba(24, 24, 27, 0.1);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  transition: border-color 160ms var(--ease), box-shadow 160ms var(--ease);
+  overflow: hidden;
+}
+
+.prompt-shell:focus-within {
+  border-color: rgba(24, 24, 27, 0.34);
+  box-shadow: 0 0 0 4px rgba(24, 24, 27, 0.04), var(--shadow-sm);
+}
+
+.prompt-input-row {
+  padding: 10px 10px 10px 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.prompt-input {
+  width: 100%;
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.prompt-input::placeholder {
+  color: var(--ink-muted);
+}
+
+.kbd-hint {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ink-muted);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  padding: 2px 7px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.prompt-rail {
+  padding: 8px 12px 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.agent-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.agent-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.agent-pill:hover {
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
+
+.agent-pill[aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+
+.prompt-submit-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: none;
+  background: var(--ink);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 140ms var(--ease), background 140ms ease;
+  flex-shrink: 0;
+}
+.prompt-submit-btn:hover {
+  transform: translateY(-1px);
+  background: #2f2f35;
+}
+
+.suggestion-strip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+
+.suggest-chip {
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.7);
+  color: var(--ink-secondary);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+.suggest-chip:hover {
+  background: var(--surface);
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
+.manager-response {
+  margin-top: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--botanical);
+  font-size: 13.5px;
+  color: var(--ink);
+  white-space: pre-line;
+  box-shadow: var(--shadow-xs);
+}
+
+/* ==================== ASYMMETRIC BENTO GRID ==================== */
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.span-2 { grid-column: span 2; }
+.span-3 { grid-column: span 3; }
+.span-4 { grid-column: span 4; }
+.span-6 { grid-column: span 6; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xs);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.card-pad {
+  padding: 20px 22px;
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.card-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+
+.card-subtitle {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+}
+
+.card-footer-link {
+  margin-top: auto;
+  padding: 11px 22px;
+  border-top: 1px solid var(--divider);
+  background: var(--surface-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  border-left: none;
+  border-right: none;
+  border-bottom: none;
+  width: 100%;
+  text-align: left;
+  transition: background 140ms ease, color 140ms ease;
+}
+.card-footer-link:hover {
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+
+/* Semantic Pills */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.tag-botanical { background: var(--botanical-soft); color: var(--botanical); }
+.tag-terracotta { background: var(--terracotta-soft); color: var(--terracotta); }
+.tag-amber { background: var(--amber-soft); color: var(--amber); }
+.tag-neutral { background: var(--surface-muted); color: var(--ink-secondary); }
+.tag-slate { background: var(--slate-soft); color: var(--slate); }
+
+/* Hero Bento Metrics */
+.hero-metrics-row {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 20px;
+  align-items: center;
+}
+
+.big-metric {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-unit {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  margin-left: 3px;
+}
+
+.metric-meta {
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  margin-top: 5px;
+}
+
+.thin-bar-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  overflow: hidden;
+  margin-top: 12px;
+}
+
+.thin-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--botanical);
+  transition: width 300ms var(--ease);
+}
+.thin-bar-fill.over {
+  background: var(--terracotta);
+}
+
+.mini-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--divider);
+}
+
+.mini-kv {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.mini-kv span { font-size: 11.5px; color: var(--ink-muted); }
+.mini-kv strong { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Ring Gauge */
+.waste-visual {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 6px 0 12px;
+}
+
+.ring-wrap {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+}
+.ring-wrap svg {
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+.ring-label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==================== AI TASK LIST / AGENT EXECUTION TRACE ==================== */
+.trace-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-left: 14px;
+  border-left: 1px solid var(--border);
+  margin-left: 6px;
+  gap: 12px;
+}
+
+.trace-item {
+  position: relative;
+  padding: 2px 0 10px 6px;
+  border-bottom: 1px solid var(--divider);
+}
+.trace-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.trace-item::before {
+  content: "";
+  position: absolute;
+  left: -19px;
+  top: 7px;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 2px solid var(--botanical);
+}
+.trace-item.geri::before {
+  border-color: var(--terracotta);
+  background: var(--terracotta);
+}
+
+.trace-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.trace-agent {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.trace-meta {
+  font-size: 11px;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.trace-text {
+  font-size: 13px;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+
+/* ==================== FORMS (Compact & Hairline) ==================== */
+.form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.field input,
+.field select {
+  width: 100%;
+  padding: 8px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  font-size: 13px;
+  color: var(--ink);
+  transition: border-color 140ms ease, background 140ms ease;
+}
+
+.field input:focus,
+.field select:focus {
+  outline: none;
+  background: var(--surface);
+  border-color: var(--ink);
+}
+
+.allergen-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.check-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-secondary);
+  cursor: pointer;
+}
+.check-chip:has(input:checked) {
+  background: var(--ink);
+  color: #fff;
+  border-color: var(--ink);
+}
+.check-chip input {
+  display: none;
+}
+
+/* ==================== ANIMATED SEGMENTED TABS (@emiralbayrak038) ==================== */
+.segmented {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface-muted);
+  border: 1px solid rgba(24, 24, 27, 0.05);
+  border-radius: 11px;
+  padding: 3px;
+  gap: 2px;
+}
+
+.segmented-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  background: var(--surface);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(24, 24, 27, 0.09);
+  transition: transform 220ms var(--ease), width 220ms var(--ease);
+  pointer-events: none;
+}
+
+.seg-btn {
+  position: relative;
+  z-index: 1;
+  border: none;
+  background: transparent;
+  padding: 6px 13px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 150ms ease;
+}
+
+.seg-btn.active {
+  color: var(--ink);
+}
+
+/* ==================== TAB PANELS ==================== */
+.view-panel {
+  display: none;
+  animation: fadeSlide 200ms var(--ease);
+}
+.view-panel.active {
+  display: block;
+}
+
+@keyframes fadeSlide {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==================== DIET POOL & RECIPE CARDS (@ziegfiroyt) ==================== */
+.macro-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  margin: 16px 0;
+  font-size: 13px;
+}
+
+.macro-strip-item {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.macro-strip-item span { color: var(--ink-muted); font-size: 12px; }
+.macro-strip-item strong { font-variant-numeric: tabular-nums; font-size: 14px; }
+
+.meal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.recipe-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.editorial-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.editorial-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-sm);
+}
+
+.editorial-card.is-out {
+  background: var(--surface-subtle);
+  border-style: dashed;
+}
+
+.card-eyebrow-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.slot-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.recipe-serif-title {
+  font-family: var(--font-serif);
+  font-size: 23px;
+  line-height: 1.15;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.macro-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.macro-inline strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.video-callout {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--surface-subtle);
+  border: 1px solid var(--divider);
+  font-size: 12.5px;
+  color: var(--ink-secondary);
+  line-height: 1.45;
+}
+.video-callout strong {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--terracotta);
+  margin-bottom: 3px;
+}
+
+.card-action-bar {
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--divider);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.action-left-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+/* ==================== TRANSACTION LIST MARKET (@hari) ==================== */
+.budget-banner {
+  padding: 18px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  margin: 16px 0 20px;
+}
+
+.budget-banner-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.aisle-section {
+  margin-bottom: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.aisle-head {
+  padding: 11px 18px;
+  background: var(--surface-subtle);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+}
+
+.tx-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tx-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 18px;
+  transition: background 140ms ease;
+}
+
+.tx-row + .tx-row {
+  border-top: 1px solid var(--divider);
+}
+
+.tx-row:hover {
+  background: var(--surface-subtle);
+}
+
+.tx-row.is-checked {
+  opacity: 0.55;
+}
+
+/* Custom Tactile Checkbox */
+.custom-check {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.custom-check input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  cursor: pointer;
+  margin: 0;
+}
+
+.check-box {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  border: 1.5px solid #cbd5e1;
+  background: var(--surface);
+  display: grid;
+  place-items: center;
+  color: #fff;
+  transition: all 140ms ease;
+}
+
+.custom-check input:checked + .check-box {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.tx-main {
+  min-width: 0;
+}
+
+.tx-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tx-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.tx-sub {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+
+.store-links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 5px;
+  flex-wrap: wrap;
+}
+
+.store-link {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ink-secondary);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border-bottom: 1px solid transparent;
+  transition: color 120ms ease, border-color 120ms ease;
+}
+.store-link:hover {
+  color: var(--botanical);
+  border-bottom-color: var(--botanical);
+}
+
+.price-cell {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.price-input {
+  width: 66px;
+  padding: 5px 7px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.price-input:focus {
+  outline: none;
+  background: var(--surface);
+  border-color: var(--ink);
+}
+
+/* ==================== PANTRY GRID ==================== */
+.pantry-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.pantry-tile {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 12px 14px;
+  background: var(--surface);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.pantry-tile:hover {
+  border-color: var(--border-strong);
+}
+
+.pantry-tile.active {
+  background: var(--botanical-soft);
+  border-color: rgba(47, 94, 78, 0.35);
+}
+
+.pantry-indicator {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  color: var(--ink-muted);
+  background: var(--surface-subtle);
+  flex-shrink: 0;
+}
+
+.pantry-tile.active .pantry-indicator {
+  background: var(--botanical);
+  border-color: var(--botanical);
+  color: #fff;
+}
+
+/* ==================== MOBILE FLOATING DOCK (@ibelick) ==================== */
+.floating-dock {
+  display: none;
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 45;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(24, 24, 27, 0.1);
+  border-radius: 20px;
+  padding: 6px 8px;
+  box-shadow: var(--shadow-float);
+  gap: 4px;
+}
+
+.dock-btn {
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  border-radius: 14px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  cursor: pointer;
+  font-size: 10.5px;
+  font-weight: 600;
+  transition: transform 160ms var(--ease), background 140ms ease, color 140ms ease;
+}
+
+.dock-btn:hover {
+  transform: translateY(-2px);
+}
+
+.dock-btn.active {
+  background: var(--ink);
+  color: #fff;
+}
+
+/* ==================== MODALS & TOAST ==================== */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(24, 24, 27, 0.42);
+  backdrop-filter: blur(4px);
+}
+
+.modal-box {
+  position: relative;
+  z-index: 2;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 26px;
+  width: 100%;
+  max-width: 520px;
+  max-height: 88vh;
+  overflow-y: auto;
+  box-shadow: 0 24px 60px -15px rgba(24, 24, 27, 0.25);
+}
+
+.modal-lg {
+  max-width: 680px;
+}
+
+.modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--ink-secondary);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.modal-close:hover {
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+
+.step-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  margin-bottom: 8px;
+  background: var(--surface-subtle);
+}
+
+.script-ol {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--divider);
+}
+
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 90;
+  background: var(--ink);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: var(--shadow-float);
+  pointer-events: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 1040px) {
+  .span-2, .span-3, .span-4 {
+    grid-column: span 6;
+  }
+  .recipe-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .workspace {
+    padding: 22px 20px 100px;
+  }
+}
+
+@media (max-width: 780px) {
+  .sidebar {
+    display: none;
+  }
+  .floating-dock {
+    display: flex;
+  }
+  .meal-grid,
+  .recipe-grid,
+  .hero-metrics-row,
+  .form-grid-2 {
+    grid-template-columns: 1fr;
+  }
+  .tx-row {
+    grid-template-columns: auto 1fr;
+  }
+  .editorial-title {
+    font-size: 30px;
+  }
+  .toast {
+    bottom: 88px;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+  }
+}
+
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sadeleştirilmiş Sol Menü (Yalnız Diyet · Tarif · Alışveriş) -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">
+          <div class="brand-emblem" id="brand-emblem"></div>
+          <span class="brand-name hide-collapsed">Sofra</span>
+          <span class="brand-tag hide-collapsed">TR</span>
+        </div>
+        <button class="icon-btn" id="btn-toggle-sidebar" title="Menüyü daralt"></button>
+      </div>
+
+      <div class="nav-section-label hide-collapsed">Menü</div>
+      <nav class="side-nav" id="side-nav" aria-label="Ana menü">
+        <button class="nav-item active" data-tab="diyet">
+          <span class="nav-icon" data-icon="salad"></span>
+          <span class="hide-collapsed">Diyet</span>
+          <span class="nav-count hide-collapsed" id="count-days">5g</span>
+        </button>
+        <button class="nav-item" data-tab="tarif">
+          <span class="nav-icon" data-icon="chef"></span>
+          <span class="hide-collapsed">Tarif</span>
+          <span class="nav-count hide-collapsed" id="count-recipes">22</span>
+        </button>
+        <button class="nav-item" data-tab="alisveris">
+          <span class="nav-icon" data-icon="bag"></span>
+          <span class="hide-collapsed">Alışveriş</span>
+          <span class="nav-count hide-collapsed" id="count-market">0</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="nav-item" id="btn-open-settings">
+          <span class="nav-icon" data-icon="sliders"></span>
+          <span class="hide-collapsed">Ayarlar</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Ana İçerik Alanı -->
+    <main class="workspace">
+      <header class="workspace-header">
+        <div>
+          <div class="eyebrow" id="header-eyebrow">Sofra · Diyet Planı</div>
+          <h1 class="editorial-title" id="header-title">Haftalık diyet ve öğün planın.</h1>
+          <p class="editorial-sub" id="header-sub">
+            Öğünler, tarifler ve market bütçesi tek yerden birbiriyle uyumlu ilerler.
+          </p>
+        </div>
+        <div class="header-actions">
+          <button id="btn-quick-replan" class="btn btn-dark">
+            <span class="nav-icon" data-icon="refresh"></span>
+            Planı Yenile
+          </button>
+        </div>
+      </header>
+
+      <!-- 1. BAŞLIK: DİYET -->
+      <section class="view-panel active" id="panel-diyet">
+        <!-- Akıllı İstek Çubuğu (Arka planda tüm sistemi günceller) -->
+        <div class="prompt-wrapper">
+          <form id="command-form" class="prompt-shell">
+            <div class="prompt-input-row">
+              <input
+                type="text"
+                id="command-input"
+                class="prompt-input"
+                placeholder="Ne değiştirmek istersin? Örn: Bütçem 1100 TL, akşam dışarıdayım, evde kabak var..."
+                autocomplete="off"
+              />
+              <span class="kbd-hint">⌘K</span>
+              <button type="submit" class="prompt-submit-btn" id="command-submit" aria-label="Uygula"></button>
+            </div>
+          </form>
+
+          <div class="suggestion-strip" id="quick-chips">
+            <button type="button" class="suggest-chip" data-cmd="Bütçemi 1100 TL yap">Bütçem 1100 TL</button>
+            <button type="button" class="suggest-chip" data-cmd="Bugün akşam dışarıda yiyeceğim">Akşam dışarıdayım</button>
+            <button type="button" class="suggest-chip" data-cmd="Bugün çok yorgunum 5 dakikalık yemek ver">Bugün yorgunum (5 dk)</button>
+            <button type="button" class="suggest-chip" data-cmd="Evde tavuk, kabak ve yoğurt var">Evde tavuk ve kabak var</button>
+            <button type="button" class="suggest-chip" data-cmd="Balık sevmiyorum planı güncelle">Balık istemiyorum</button>
+          </div>
+
+          <div id="manager-reply" class="manager-response hidden"></div>
+        </div>
+
+        <!-- Özet Bento Satırı -->
+        <div class="bento-grid" style="margin-bottom:18px">
+          <article class="card span-4" id="bento-hero-card"></article>
+          <article class="card span-2" id="bento-waste-card"></article>
+        </div>
+
+        <!-- Günlük Esnek Öğün Havuzu -->
+        <div class="card" style="margin-bottom:18px">
+          <div class="card-pad">
+            <div class="card-header" style="flex-wrap:wrap">
+              <div>
+                <h2 class="card-title">Günlük Öğün Planı</h2>
+                <p class="card-subtitle">Plan bozulduğunda tek dokunuşla dengele; alışveriş listesi otomatik güncellenir.</p>
+              </div>
+              <div class="segmented" id="day-selector"></div>
+            </div>
+
+            <div id="day-macro-bar" class="macro-strip"></div>
+            <div id="day-meals-grid" class="meal-grid"></div>
+          </div>
+        </div>
+
+        <!-- Hedef & Bütçe Tercihleri -->
+        <article class="card">
+          <div class="card-pad">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Hedef ve Bütçe Tercihleri</h2>
+                <p class="card-subtitle">Bütçen aşılırsa besin değerini koruyan daha ekonomik tarifler otomatik seçilir.</p>
+              </div>
+              <span class="tag tag-botanical">TRY</span>
+            </div>
+
+            <form id="profile-form" class="form-stack">
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="inp-diet">Beslenme Hedefi</label>
+                  <select id="inp-diet">
+                    <option value="dengeli">Dengeli Türk Mutfağı</option>
+                    <option value="kilo-verme">Kilo Verme (Hafif ve Tok Tutan)</option>
+                    <option value="kas-yapma">Kas Yapma (Yüksek Protein)</option>
+                    <option value="dusuk-karb">Düşük Karbonhidrat</option>
+                    <option value="vejetaryen">Vejetaryen</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="inp-prep">Maksimum Hazırlık Süresi</label>
+                  <select id="inp-prep">
+                    <option value="10">Çok Hızlı (10 dk)</option>
+                    <option value="20">Pratik (20 dk)</option>
+                    <option value="25">Orta (25 dk)</option>
+                    <option value="30">Normal (30 dk)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="inp-days">Plan Süresi</label>
+                  <select id="inp-days">
+                    <option value="3">3 Günlük</option>
+                    <option value="5">5 Günlük</option>
+                    <option value="7">7 Günlük</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label for="inp-kcal">Günlük Kalori Hedefi (kcal)</label>
+                  <input type="number" id="inp-kcal" min="1100" max="3500" step="50" />
+                </div>
+              </div>
+
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="inp-budget">Haftalık Bütçe (TL)</label>
+                  <input type="number" id="inp-budget" min="400" max="15000" step="50" />
+                </div>
+                <div class="field">
+                  <label for="inp-band">Market Fiyat Bandı</label>
+                  <select id="inp-band">
+                    <option value="eco">BİM / A101 / ŞOK</option>
+                    <option value="std">Migros / Carrefour</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field">
+                <label>Hariç Tutulanlar</label>
+                <div class="allergen-row" id="allergen-pills">
+                  <label class="check-chip"><input type="checkbox" value="sut" /> Süt Ürünleri</label>
+                  <label class="check-chip"><input type="checkbox" value="yumurta" /> Yumurta</label>
+                  <label class="check-chip"><input type="checkbox" value="gluten" /> Gluten</label>
+                  <label class="check-chip"><input type="checkbox" value="balik" /> Balık</label>
+                  <label class="check-chip"><input type="checkbox" value="kuruyemis" /> Kuruyemiş</label>
+                </div>
+              </div>
+
+              <div style="display:flex;justify-content:flex-end;margin-top:4px">
+                <button type="submit" class="btn btn-dark">Tercihleri Kaydet ve Planı Güncelle</button>
+              </div>
+            </form>
+          </div>
+        </article>
+      </section>
+
+      <!-- 2. BAŞLIK: TARİF -->
+      <section class="view-panel" id="panel-tarif">
+        <div class="card">
+          <div class="card-pad">
+            <div class="card-header" style="flex-wrap:wrap">
+              <div>
+                <h2 class="card-title">Türk Mutfağı Fit Tarifler</h2>
+                <p class="card-subtitle">Adım adım pişirme zamanlayıcısı, kısa anlatım ve YouTube video bağlantıları.</p>
+              </div>
+              <div class="segmented" id="recipe-filter-seg">
+                <span class="segmented-thumb" id="recipe-filter-thumb"></span>
+                <button class="seg-btn active" data-recipe-filter="plan">Planımdakiler</button>
+                <button class="seg-btn" data-recipe-filter="quick">5–10 dk Hızlı</button>
+                <button class="seg-btn" data-recipe-filter="all">Tüm Tarifler</button>
+              </div>
+            </div>
+            <div id="chef-recipes-grid" class="recipe-grid"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. BAŞLIK: ALIŞVERİŞ (Market Listesi + Ev Kileri Alt Sekmeli) -->
+      <section class="view-panel" id="panel-alisveris">
+        <div class="card">
+          <div class="card-pad">
+            <div class="card-header" style="flex-wrap:wrap">
+              <div class="segmented" id="shop-subtab-seg">
+                <span class="segmented-thumb" id="shop-subtab-thumb"></span>
+                <button class="seg-btn active" data-shop-subtab="liste">Market Listesi</button>
+                <button class="seg-btn" data-shop-subtab="kiler">Ev Kileri (<span id="count-pantry-inline">4</span>)</button>
+              </div>
+              <div class="header-actions" id="market-toolbar">
+                <button id="btn-copy-list" class="btn btn-outline btn-sm">
+                  <span class="nav-icon" data-icon="copy"></span> Listeyi Kopyala
+                </button>
+                <button id="btn-reset-prices" class="btn btn-ghost btn-sm">
+                  <span class="nav-icon" data-icon="rotateCcw"></span> Fiyatları Sıfırla
+                </button>
+              </div>
+              <div class="header-actions hidden" id="pantry-toolbar">
+                <button id="btn-replan-pantry" class="btn btn-dark btn-sm">
+                  <span class="nav-icon" data-icon="refresh"></span> Kilere Göre Planı Optimize Et
+                </button>
+              </div>
+            </div>
+
+            <!-- Alt Sekme A: Market Listesi -->
+            <div id="shop-view-liste">
+              <div id="budget-overview" class="budget-banner"></div>
+              <div id="market-aisles-container"></div>
+            </div>
+
+            <!-- Alt Sekme B: Ev Kileri -->
+            <div id="shop-view-kiler" class="hidden">
+              <p class="card-subtitle" style="margin-top:8px">
+                Evde bulunan ürünleri işaretle; faturadan otomatik düşülsün ve haftalık tarifler eldekileri bitirecek şekilde ayarlansın.
+              </p>
+              <div id="pantry-grid" class="pantry-grid"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Mobil Yüzen Alt Dock (Yalnız 3 Ana Başlık + Ayarlar) -->
+  <nav class="floating-dock" id="mobile-nav" aria-label="Mobil navigasyon">
+    <button class="dock-btn active" data-tab="diyet"><span class="nav-icon" data-icon="salad"></span><span>Diyet</span></button>
+    <button class="dock-btn" data-tab="tarif"><span class="nav-icon" data-icon="chef"></span><span>Tarif</span></button>
+    <button class="dock-btn" data-tab="alisveris"><span class="nav-icon" data-icon="bag"></span><span>Alışveriş</span></button>
+    <button class="dock-btn" id="mobile-open-settings"><span class="nav-icon" data-icon="sliders"></span><span>Ayarlar</span></button>
+  </nav>
+
+  <!-- Tarif & Video Modalı -->
+  <div id="recipe-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="recipe-modal"></div>
+    <div class="modal-box modal-lg">
+      <button class="modal-close" data-close-modal="recipe-modal" id="close-recipe-modal" aria-label="Kapat"></button>
+      <div id="recipe-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Ayarlar Modalı -->
+  <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close-modal="settings-modal"></div>
+    <div class="modal-box">
+      <button class="modal-close" data-close-modal="settings-modal" id="close-settings-modal" aria-label="Kapat"></button>
+      <h2 class="recipe-serif-title" style="font-size:28px;margin-bottom:6px">Uygulama Ayarları</h2>
+      <p class="card-subtitle" style="margin-bottom:16px">
+        Uygulama internet anahtarı gerektirmeden anında çalışır. İstersen akıllı önerileri genişletmek için Gemini veya OpenAI anahtarı ekleyebilirsin (anahtar yalnız bu cihazda saklanır).
+      </p>
+      <form id="settings-form" class="form-stack">
+        <div class="field">
+          <label for="inp-ai-provider">Akıllı Asistan Bağlantısı (Opsiyonel)</label>
+          <select id="inp-ai-provider">
+            <option value="none">Standart Mod (Ücretsiz ve Hızlı)</option>
+            <option value="gemini">Google Gemini</option>
+            <option value="openai">OpenAI</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="inp-ai-key">API Anahtarı</label>
+          <input type="password" id="inp-ai-key" placeholder="AIza... veya sk-..." />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-reset-app">Verileri Sıfırla</button>
+          <button type="submit" class="btn btn-dark">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+// SofraAI - Minimal Lucide-style Inline SVG Icon Set (Zero Emoji)
+
+window.ICONS = {
+  compass: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>`,
+  salad: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21h10"/><path d="M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9Z"/><path d="M11.38 12a2.4 2.4 0 0 1-.4-4.77 2.4 2.4 0 0 1 3.2-2.77 2.4 2.4 0 0 1 3.47-.63 2.4 2.4 0 0 1 3.37 3.37 2.4 2.4 0 0 1-1.1 3.7 2.51 2.51 0 0 1 .03 1.1"/><path d="m13 12 4-4"/></svg>`,
+  chef: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 13.87A4 4 0 0 1 7.41 6a5.11 5.11 0 0 1 1.05-1.54 5 5 0 0 1 7.08 0A5.11 5.11 0 0 1 16.59 6 4 4 0 0 1 18 13.87V21H6Z"/><line x1="6" y1="17" x2="18" y2="17"/></svg>`,
+  bag: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>`,
+  archive: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>`,
+  arrowUp: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>`,
+  arrowRight: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>`,
+  refresh: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>`,
+  sliders: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/></svg>`,
+  clock: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+  utensils: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>`,
+  zap: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+  play: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"/></svg>`,
+  copy: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`,
+  check: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`,
+  external: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>`,
+  leaf: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>`,
+  panelLeft: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>`,
+  sparkles: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>`,
+  x: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,
+  plus: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>`,
+  rotateCcw: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`,
+  flame: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>`
+};
+
+window.icon = function (name, cls = "ic") {
+  const svg = window.ICONS[name] || "";
+  return `<span class="${cls}" aria-hidden="true">${svg}</span>`;
+};
+
+</script>
+  <script>
+// SofraAI - Türkiye Market Ürün Kataloğu (Ortalama TL Fiyat Bandı)
+// Fiyatlar kullanıcı tarafından tek tıkla güncellenebilir; canlı doğrulama için market linkleri üretilir.
+
+window.MARKET_AISLES = [
+  { id: "manav", name: "Manav ve Yeşillik", icon: "leaf" },
+  { id: "kasap", name: "Kasap, Tavuk ve Balık", icon: "utensils" },
+  { id: "sut", name: "Süt, Yumurta ve Kahvaltılık", icon: "salad" },
+  { id: "bakliyat", name: "Bakliyat, Tahıl ve Kuruyemiş", icon: "archive" },
+  { id: "temel", name: "Temel Gıda ve Yağ", icon: "bag" }
+];
+
+window.MARKET_ITEMS = {
+  tavuk_gogus: {
+    id: "tavuk_gogus",
+    name: "Tavuk Göğsü (Kemiksiz)",
+    aisle: "kasap",
+    unit: "g",
+    packSize: 500,
+    packLabel: "500 g paket",
+    priceEco: 125,
+    priceStd: 149,
+    query: "tavuk göğsü",
+    swapNote: "Yüksek protein, en ekonomik et kaynağı"
+  },
+  tavuk_but: {
+    id: "tavuk_but",
+    name: "Tavuk Kalça / But (Kemiksiz)",
+    aisle: "kasap",
+    unit: "g",
+    packSize: 500,
+    packLabel: "500 g paket",
+    priceEco: 115,
+    priceStd: 138,
+    query: "tavuk kalça şiş"
+  },
+  dana_kiyma: {
+    id: "dana_kiyma",
+    name: "Az Yağlı Dana Kıyma",
+    aisle: "kasap",
+    unit: "g",
+    packSize: 400,
+    packLabel: "400 g paket",
+    priceEco: 245,
+    priceStd: 289,
+    query: "dana kıyma",
+    swapTo: "tavuk_gogus",
+    swapReason: "Dana kıyma yerine tavuk göğsü/hindi ile aynı proteinde %45 tasarruf"
+  },
+  hindi_fume: {
+    id: "hindi_fume",
+    name: "Hindi Füme",
+    aisle: "kasap",
+    unit: "g",
+    packSize: 150,
+    packLabel: "150 g paket",
+    priceEco: 72,
+    priceStd: 89,
+    query: "hindi füme"
+  },
+  ton_baligi: {
+    id: "ton_baligi",
+    name: "Ton Balığı (Light / Zeytinyağlı)",
+    aisle: "kasap",
+    unit: "g",
+    packSize: 160,
+    packLabel: "2x80 g kutu",
+    priceEco: 98,
+    priceStd: 124,
+    query: "ton balığı"
+  },
+  somon: {
+    id: "somon",
+    name: "Somon Fileto",
+    aisle: "kasap",
+    unit: "g",
+    packSize: 300,
+    packLabel: "300 g dilim",
+    priceEco: 235,
+    priceStd: 279,
+    query: "somon fileto",
+    swapTo: "uskumru",
+    swapReason: "Somon yerine uskumru/ton balığı ile Omega-3 korunur, yarı fiyatına iner"
+  },
+  uskumru: {
+    id: "uskumru",
+    name: "Uskumru Fileto (Dondurulmuş)",
+    aisle: "kasap",
+    unit: "g",
+    packSize: 400,
+    packLabel: "400 g paket",
+    priceEco: 119,
+    priceStd: 145,
+    query: "uskumru fileto"
+  },
+
+  // Süt & Kahvaltılık
+  yumurta: {
+    id: "yumurta",
+    name: "Yumurta (M Boy)",
+    aisle: "sut",
+    unit: "adet",
+    packSize: 15,
+    packLabel: "15'li koli",
+    priceEco: 89,
+    priceStd: 109,
+    query: "15li yumurta"
+  },
+  yogurt: {
+    id: "yogurt",
+    name: "Yoğurt (Yarım Yağlı)",
+    aisle: "sut",
+    unit: "g",
+    packSize: 1000,
+    packLabel: "1 kg kova",
+    priceEco: 64,
+    priceStd: 79,
+    query: "yoğurt 1 kg"
+  },
+  suzme_yogurt: {
+    id: "suzme_yogurt",
+    name: "Süzme Yoğurt",
+    aisle: "sut",
+    unit: "g",
+    packSize: 500,
+    packLabel: "500 g kase",
+    priceEco: 68,
+    priceStd: 84,
+    query: "süzme yoğurt 500 g"
+  },
+  lor_peyniri: {
+    id: "lor_peyniri",
+    name: "Lor Peyniri (Tuzsuz / Az Tuzlu)",
+    aisle: "sut",
+    unit: "g",
+    packSize: 500,
+    packLabel: "500 g paket",
+    priceEco: 59,
+    priceStd: 74,
+    query: "lor peyniri 500 g"
+  },
+  beyaz_peynir: {
+    id: "beyaz_peynir",
+    name: "Az Yağlı Beyaz Peynir",
+    aisle: "sut",
+    unit: "g",
+    packSize: 500,
+    packLabel: "500 g paket",
+    priceEco: 129,
+    priceStd: 159,
+    query: "beyaz peynir 500 g",
+    swapTo: "lor_peyniri",
+    swapReason: "Beyaz peynir yerine lor peyniri ile daha az yağ, %50 daha uygun fiyat"
+  },
+  sut: {
+    id: "sut",
+    name: "Yarım Yağlı Süt",
+    aisle: "sut",
+    unit: "ml",
+    packSize: 1000,
+    packLabel: "1 L kutu",
+    priceEco: 36,
+    priceStd: 44,
+    query: "yarım yağlı süt 1 l"
+  },
+  kefir: {
+    id: "kefir",
+    name: "Sade Kefir",
+    aisle: "sut",
+    unit: "ml",
+    packSize: 1000,
+    packLabel: "1 L şişe",
+    priceEco: 58,
+    priceStd: 72,
+    query: "sade kefir 1 l"
+  },
+
+  // Manav & Yeşillik
+  domates: {
+    id: "domates",
+    name: "Domates",
+    aisle: "manav",
+    unit: "g",
+    packSize: 1000,
+    packLabel: "1 kg",
+    priceEco: 48,
+    priceStd: 62,
+    query: "domates"
+  },
+  salatalik: {
+    id: "salatalik",
+    name: "Salatalık",
+    aisle: "manav",
+    unit: "g",
+    packSize: 1000,
+    packLabel: "1 kg",
+    priceEco: 44,
+    priceStd: 56,
+    query: "salatalık"
+  },
+  biber: {
+    id: "biber",
+    name: "Yeşil / Kapya Biber",
+    aisle: "manav",
+    unit: "g",
+    packSize: 500,
+    packLabel: "500 g",
+    priceEco: 38,
+    priceStd: 49,
+    query: "yeşil biber"
+  },
+  kabak: {
+    id: "kabak",
+    name: "Sakız Kabak",
+    aisle: "manav",
+    unit: "g",
+    packSize: 1000,
+    packLabel: "1 kg",
+    priceEco: 42,
+    priceStd: 54,
+    query: "kabak"
+  },
+  ispanak: {
+    id: "ispanak",
+    name: "Taze Ispanak",
+    aisle: "manav",
+    unit: "g",
+    packSize: 500,
+    packLabel: "500 g demet",
+    priceEco: 35,
+    priceStd: 46,
+    query: "ıspanak"
+  },
+  brokoli: {
+    id: "brokoli",
+    name: "Brokoli",
+    aisle: "manav",
+    unit: "g",
+    packSize: 500,
+    packLabel: "500 g",
+    priceEco: 45,
+    priceStd: 59,
+    query: "brokoli"
+  },
+  marul_roka: {
+    id: "marul_roka",
+    name: "Kıvırcık Marul / Roka",
+    aisle: "manav",
+    unit: "g",
+    packSize: 300,
+    packLabel: "1 adet / demet",
+    priceEco: 28,
+    priceStd: 36,
+    query: "kıvırcık marul"
+  },
+  maydanoz: {
+    id: "maydanoz",
+    name: "Maydanoz & Dereotu",
+    aisle: "manav",
+    unit: "g",
+    packSize: 100,
+    packLabel: "1 demet",
+    priceEco: 15,
+    priceStd: 22,
+    query: "maydanoz"
+  },
+  sogan: {
+    id: "sogan",
+    name: "Kuru Soğan",
+    aisle: "manav",
+    unit: "g",
+    packSize: 1000,
+    packLabel: "1 kg",
+    priceEco: 24,
+    priceStd: 32,
+    query: "kuru soğan"
+  },
+  mantar: {
+    id: "mantar",
+    name: "Kültür Mantarı",
+    aisle: "manav",
+    unit: "g",
+    packSize: 400,
+    packLabel: "400 g paket",
+    priceEco: 54,
+    priceStd: 68,
+    query: "kültür mantarı"
+  },
+  muz: {
+    id: "muz",
+    name: "Muz (Yerli)",
+    aisle: "manav",
+    unit: "g",
+    packSize: 1000,
+    packLabel: "1 kg",
+    priceEco: 78,
+    priceStd: 96,
+    query: "yerli muz"
+  },
+  elma: {
+    id: "elma",
+    name: "Elma",
+    aisle: "manav",
+    unit: "g",
+    packSize: 1000,
+    packLabel: "1 kg",
+    priceEco: 45,
+    priceStd: 58,
+    query: "elma"
+  },
+  avokado: {
+    id: "avokado",
+    name: "Avokado",
+    aisle: "manav",
+    unit: "adet",
+    packSize: 2,
+    packLabel: "2 adet",
+    priceEco: 98,
+    priceStd: 129,
+    query: "avokado",
+    swapTo: "zeytinyagi",
+    swapReason: "Avokado yerine sızma zeytinyağı + ceviz ile sağlıklı yağ korunur"
+  },
+  limon: {
+    id: "limon",
+    name: "Limon",
+    aisle: "manav",
+    unit: "g",
+    packSize: 500,
+    packLabel: "500 g file",
+    priceEco: 32,
+    priceStd: 42,
+    query: "limon"
+  },
+
+  // Bakliyat, Tahıl & Kuruyemiş
+  yulaf: {
+    id: "yulaf",
+    name: "Yulaf Ezmesi",
+    aisle: "bakliyat",
+    unit: "g",
+    packSize: 500,
+    packLabel: "500 g paket",
+    priceEco: 46,
+    priceStd: 59,
+    query: "yulaf ezmesi 500 g"
+  },
+  kirmizi_mercimek: {
+    id: "kirmizi_mercimek",
+    name: "Kırmızı Mercimek",
+    aisle: "bakliyat",
+    unit: "g",
+    packSize: 1000,
+    packLabel: "1 kg paket",
+    priceEco: 54,
+    priceStd: 68,
+    query: "kırmızı mercimek 1 kg"
+  },
+  yesil_mercimek: {
+    id: "yesil_mercimek",
+    name: "Yeşil Mercimek",
+    aisle: "bakliyat",
+    unit: "g",
+    packSize: 1000,
+    packLabel: "1 kg paket",
+    priceEco: 66,
+    priceStd: 82,
+    query: "yeşil mercimek 1 kg"
+  },
+  nohut: {
+    id: "nohut",
+    name: "Haşlanmış Nohut",
+    aisle: "bakliyat",
+    unit: "g",
+    packSize: 400,
+    packLabel: "400 g konserve/paket",
+    priceEco: 39,
+    priceStd: 49,
+    query: "haşlanmış nohut"
+  },
+  bulgur: {
+    id: "bulgur",
+    name: "Pilavlık / İnce Bulgur",
+    aisle: "bakliyat",
+    unit: "g",
+    packSize: 1000,
+    packLabel: "1 kg paket",
+    priceEco: 42,
+    priceStd: 54,
+    query: "bulgur 1 kg"
+  },
+  tam_bugday_ekmek: {
+    id: "tam_bugday_ekmek",
+    name: "Tam Buğday Tost Ekmeği",
+    aisle: "bakliyat",
+    unit: "g",
+    packSize: 500,
+    packLabel: "1 paket (14 dilim)",
+    priceEco: 48,
+    priceStd: 62,
+    query: "tam buğday ekmek"
+  },
+  lavas: {
+    id: "lavas",
+    name: "Tam Buğday Lavaş",
+    aisle: "bakliyat",
+    unit: "adet",
+    packSize: 6,
+    packLabel: "6'lı paket",
+    priceEco: 54,
+    priceStd: 69,
+    query: "tam buğday lavaş"
+  },
+  ceviz: {
+    id: "ceviz",
+    name: "Ceviz İçi",
+    aisle: "bakliyat",
+    unit: "g",
+    packSize: 150,
+    packLabel: "150 g paket",
+    priceEco: 88,
+    priceStd: 109,
+    query: "ceviz içi 150 g"
+  },
+  badem: {
+    id: "badem",
+    name: "Çiğ Badem",
+    aisle: "bakliyat",
+    unit: "g",
+    packSize: 150,
+    packLabel: "150 g paket",
+    priceEco: 105,
+    priceStd: 129,
+    query: "çiğ badem 150 g",
+    swapTo: "ceviz",
+    swapReason: "Çiğ badem yerine ceviz/leblebi ile daha ekonomik sağlıklı atıştırmalık"
+  },
+  leblebi: {
+    id: "leblebi",
+    name: "Sarı Leblebi (Çifte Kavrulmuş)",
+    aisle: "bakliyat",
+    unit: "g",
+    packSize: 200,
+    packLabel: "200 g paket",
+    priceEco: 36,
+    priceStd: 48,
+    query: "sarı leblebi"
+  },
+
+  // Temel Gıda & Yağ
+  zeytinyagi: {
+    id: "zeytinyagi",
+    name: "Sızma Zeytinyağı",
+    aisle: "temel",
+    unit: "ml",
+    packSize: 500,
+    packLabel: "500 ml şişe",
+    priceEco: 195,
+    priceStd: 239,
+    query: "sızma zeytinyağı"
+  },
+  salca: {
+    id: "salca",
+    name: "Domates Salçası",
+    aisle: "temel",
+    unit: "g",
+    packSize: 830,
+    packLabel: "830 g teneke",
+    priceEco: 56,
+    priceStd: 69,
+    query: "domates salçası"
+  },
+  fistik_ezmesi: {
+    id: "fistik_ezmesi",
+    name: "Şekersiz Fıstık Ezmesi",
+    aisle: "temel",
+    unit: "g",
+    packSize: 300,
+    packLabel: "300 g kavanoz",
+    priceEco: 94,
+    priceStd: 118,
+    query: "şekersiz fıstık ezmesi"
+  },
+  tahin: {
+    id: "tahin",
+    name: "Tahin",
+    aisle: "temel",
+    unit: "g",
+    packSize: 300,
+    packLabel: "300 g kavanoz",
+    priceEco: 84,
+    priceStd: 105,
+    query: "tahin 300 g"
+  }
+};
+
+// Evde genelde bulunan başlangıç kileri örneği (kullanıcı açıp kapatabilir)
+window.DEFAULT_PANTRY = ["zeytinyagi", "salca", "sogan", "limon"];
+
+window.getMarketLinks = function (query) {
+  const q = encodeURIComponent(query);
+  return {
+    marketFiyati: `https://marketfiyati.org.tr/ara?q=${q}`,
+    migros: `https://www.migros.com.tr/arama?q=${q}`,
+    a101: `https://www.a101.com.tr/kapida/arama?q=${q}`,
+    sok: `https://www.sokmarket.com.tr/arama?q=${q}`
+  };
+};
+
+</script>
+  <script>
+// SofraAI - Türk Mutfağı Fit Tarif Veri Tabanı
+// Ortak malzeme grupları (sharedGroup) sayesinde Sıfır İsraf Motoru hafta içi alınan malzemeleri bitirir.
+
+window.RECIPES = [
+  // ==================== KAHVALTI ====================
+  {
+    id: "kah_lorlu_menemen",
+    name: "Lor Peynirli Fit Menemen",
+    mealType: "kahvalti",
+    prepMin: 10,
+    isQuick: true,
+    tier: "ekonomik",
+    kcal: 365,
+    protein: 27,
+    carb: 22,
+    fat: 18,
+    dietTags: ["dengeli", "kilo-verme", "kas-yapma", "dusuk-karb", "vejetaryen"],
+    allergens: ["yumurta", "sut"],
+    sharedGroup: "yumurta-domates-lor",
+    ingredients: [
+      { itemId: "yumurta", amount: 2 },
+      { itemId: "lor_peyniri", amount: 70 },
+      { itemId: "domates", amount: 150 },
+      { itemId: "biber", amount: 60 },
+      { itemId: "zeytinyagi", amount: 10 },
+      { itemId: "tam_bugday_ekmek", amount: 35 }
+    ],
+    steps: [
+      { text: "Biberleri ince doğrayıp 1 tatlı kaşığı zeytinyağında 2 dk soteleyin.", seconds: 120 },
+      { text: "Rendelenmiş domatesi ekleyip suyunu hafif çekene kadar 4 dk pişirin.", seconds: 240 },
+      { text: "Yumurtaları ve lor peynirini ekleyip karıştırarak 2 dk pişirin; 1 dilim tam buğday ekmekle servis edin.", seconds: 120 }
+    ],
+    videoHook: "365 kaloride 27g protein! Klasik menemeni lor peyniriyle fit tok tutan kahvaltıya çeviriyoruz.",
+    videoScript: [
+      "0-5 sn: Tavada cızırdayan biber + kanca metin 'Diyette kuru yumurta yeme!'",
+      "5-18 sn: Domates + lor peyniri ekleme yakın çekim (ekranda: 27g protein / 10 dk).",
+      "18-30 sn: Yumurtayı kırıp hafif sulu bırakma ve tabaklama.",
+      "30-35 sn: Kapanış 'Aynı lor peynirini Çarşamba omlette bitireceğiz!'"
+    ],
+    youtubeQuery: "fit lor peynirli menemen tarifi"
+  },
+  {
+    id: "kah_yulaf_muz_tarcin",
+    name: "5 Dakikada Muzlu Yoğurtlu Yulaf Kasesi",
+    mealType: "kahvalti",
+    prepMin: 5,
+    isQuick: true,
+    tier: "ekonomik",
+    kcal: 380,
+    protein: 18,
+    carb: 52,
+    fat: 11,
+    dietTags: ["dengeli", "kilo-verme", "kas-yapma", "vejetaryen"],
+    allergens: ["sut", "kuruyemis", "gluten"],
+    sharedGroup: "yulaf-yogurt-muz",
+    ingredients: [
+      { itemId: "yulaf", amount: 50 },
+      { itemId: "yogurt", amount: 180 },
+      { itemId: "muz", amount: 90 },
+      { itemId: "ceviz", amount: 15 }
+    ],
+    steps: [
+      { text: "Kaseye yoğurdu ve yulafı alıp tarçınla karıştırın.", seconds: 60 },
+      { text: "Yarım muzu dilimleyip cevizle üstünü süsleyin; 3 dk dinlendirip tüketin.", seconds: 180 }
+    ],
+    videoHook: "Ocak yakmadan 5 dakikada hazır, öğlene kadar acıktırmayan Türk usulü fit yulaf kasesi.",
+    videoScript: [
+      "0-5 sn: Kronometre 5:00 başlar, yoğurt kaseye dökülür.",
+      "5-20 sn: Yulaf, tarçın, muz dilimleri ve 2 ceviz üst üste dizilir.",
+      "20-30 sn: Kaşık daldırma + makro kartı: 380 kcal | 18g protein."
+    ],
+    youtubeQuery: "yoğurtlu muzlu fit yulaf kasesi"
+  },
+  {
+    id: "kah_ispanakli_omlet",
+    name: "Ispanaklı & Lorlu Tavada Fit Omlet",
+    mealType: "kahvalti",
+    prepMin: 10,
+    isQuick: true,
+    tier: "ekonomik",
+    kcal: 340,
+    protein: 28,
+    carb: 14,
+    fat: 19,
+    dietTags: ["dengeli", "kilo-verme", "kas-yapma", "dusuk-karb", "vejetaryen", "glutensiz"],
+    allergens: ["yumurta", "sut"],
+    sharedGroup: "tavuk-ispanak",
+    ingredients: [
+      { itemId: "yumurta", amount: 2 },
+      { itemId: "ispanak", amount: 100 },
+      { itemId: "lor_peyniri", amount: 60 },
+      { itemId: "zeytinyagi", amount: 10 },
+      { itemId: "salatalik", amount: 100 }
+    ],
+    steps: [
+      { text: "Yıkanmış ıspanakları tavada 1 tatlı kaşığı zeytinyağı ile 2 dk söndürün.", seconds: 120 },
+      { text: "Çırpılmış yumurta ve loru ekleyip kapağını kapatarak 4 dk pişirin.", seconds: 240 },
+      { text: "Yanında doğranmış salatalık ve bol maydanozla servis edin.", seconds: 60 }
+    ],
+    videoHook: "Buzdolabındaki yarım demet ıspanak çöpe gitmesin: 10 dakikada 28g proteinli omlet!",
+    videoScript: [
+      "0-6 sn: Yarım kalan ıspanak demeti gösterilir — 'İsraf etmiyoruz!'",
+      "6-22 sn: Tavada 2 dk sote + çırpılmış yumurta ve lor dökülür.",
+      "22-35 sn: İkiye katlanan omlet kesilir, buhar çıkar."
+    ],
+    youtubeQuery: "ıspanaklı lorlu fit omlet"
+  },
+  {
+    id: "kah_avokadolu_yumurta",
+    name: "Avokadolu & Beyaz Peynirli Tam Buğday Tost",
+    mealType: "kahvalti",
+    prepMin: 8,
+    isQuick: true,
+    tier: "premium",
+    kcal: 440,
+    protein: 22,
+    carb: 34,
+    fat: 24,
+    dietTags: ["dengeli", "kas-yapma", "vejetaryen"],
+    allergens: ["yumurta", "sut", "gluten"],
+    sharedGroup: "avokado-yumurta",
+    ingredients: [
+      { itemId: "tam_bugday_ekmek", amount: 70 },
+      { itemId: "avokado", amount: 0.5 },
+      { itemId: "yumurta", amount: 2 },
+      { itemId: "beyaz_peynir", amount: 40 },
+      { itemId: "domates", amount: 100 }
+    ],
+    steps: [
+      { text: "Ekmekleri kızartın, yarım avokadoyu limon ve tuzla ezin.", seconds: 120 },
+      { text: "Yumurtaları haşlayın veya yağsız tavada göz yapın (5 dk).", seconds: 300 },
+      { text: "Ekmek üstüne avokado, beyaz peynir ve yumurtayı yerleştirin.", seconds: 60 }
+    ],
+    videoHook: "Kafe kahvaltısı 350 TL yerine evde 8 dakikada fit avokadolu tost!",
+    videoScript: [
+      "0-5 sn: Avokado çatal darbesiyle ezilir.",
+      "5-20 sn: Kızarmış tam buğday ekmek + beyaz peynir + kayısı yumurta.",
+      "20-30 sn: Bıçakla kesilince akan yumurta sarısı."
+    ],
+    youtubeQuery: "avokadolu yumurtalı fit tost"
+  },
+  {
+    id: "kah_lavas_tost",
+    name: "5 Dakikada Hindi Fümeli Lavaş Dürüm",
+    mealType: "kahvalti",
+    prepMin: 5,
+    isQuick: true,
+    tier: "dengeli",
+    kcal: 350,
+    protein: 26,
+    carb: 32,
+    fat: 12,
+    dietTags: ["dengeli", "kilo-verme", "kas-yapma"],
+    allergens: ["sut", "gluten"],
+    sharedGroup: "lavas-hindi-yesillik",
+    ingredients: [
+      { itemId: "lavas", amount: 1 },
+      { itemId: "hindi_fume", amount: 60 },
+      { itemId: "lor_peyniri", amount: 50 },
+      { itemId: "marul_roka", amount: 50 },
+      { itemId: "domates", amount: 80 }
+    ],
+    steps: [
+      { text: "Lavaşın içine lor peynirini sürüp hindi füme, marul ve domatesi dizin.", seconds: 90 },
+      { text: "Sıkıca sarıp tost makinesinde 2 dk çıtırlaştırın.", seconds: 120 }
+    ],
+    videoHook: "İşe geç kaldıysan 5 dakikada çantaya atmalık 26g proteinli çıtır lavaş!",
+    videoScript: [
+      "0-5 sn: Lavaş açılır, lor sürülür.",
+      "5-18 sn: Hindi füme + roka + domates dizilip sarılır.",
+      "18-28 sn: Tost makinesinden çıtır sesle çıkar, ortadan bölünür."
+    ],
+    youtubeQuery: "hindi fümeli fit lavaş kahvaltı"
+  },
+
+  // ==================== ÖĞLE YEMEKLERİ ====================
+  {
+    id: "ogl_tavuk_bulgur_kase",
+    name: "Izgara Tavuklu & Yoğurtlu Bulgur Kasesi",
+    mealType: "ogle",
+    prepMin: 20,
+    isQuick: false,
+    tier: "ekonomik",
+    kcal: 495,
+    protein: 44,
+    carb: 46,
+    fat: 13,
+    dietTags: ["dengeli", "kilo-verme", "kas-yapma"],
+    allergens: ["sut", "gluten"],
+    sharedGroup: "tavuk-ispanak",
+    ingredients: [
+      { itemId: "tavuk_gogus", amount: 150 },
+      { itemId: "bulgur", amount: 55 },
+      { itemId: "yogurt", amount: 120 },
+      { itemId: "domates", amount: 100 },
+      { itemId: "salatalik", amount: 100 },
+      { itemId: "zeytinyagi", amount: 10 }
+    ],
+    steps: [
+      { text: "Bulguru 1 bardak sıcak su ve tuzla kısık ateşte 12 dk demleyin.", seconds: 720 },
+      { text: "Küp doğranmış tavuk göğsünü kekik, pul biber ve zeytinyağıyla yüksek ateşte 7 dk soteleyin.", seconds: 420 },
+      { text: "Kaseye bulgur, ızgara tavuk, çoban salata ve yoğurdu yan yana dizin.", seconds: 60 }
+    ],
+    videoHook: "44g proteinli, bütçe dostu Türk işi 'fit bowl' — 20 dakikada 2 günlük öğle yemeği hazır!",
+    videoScript: [
+      "0-5 sn: Kaseye pilavlık bulgur ve baharatlı tavuk dökülür.",
+      "5-20 sn: Tavuk mühürleme + salatalık-domates doğrama hızlı kesit.",
+      "20-35 sn: Üstüne 2 kaşık yoğurt ve pul biber — 'Dışarıda 300 TL, evde 65 TL!'"
+    ],
+    youtubeQuery: "fit tavuklu bulgur bowl tarifi"
+  },
+  {
+    id: "ogl_mercimek_koftesi",
+    name: "Zeytinyağlı Fit Mercimek Köftesi + Ayran",
+    mealType: "ogle",
+    prepMin: 25,
+    isQuick: false,
+    tier: "ekonomik",
+    kcal: 445,
+    protein: 21,
+    carb: 64,
+    fat: 11,
+    dietTags: ["dengeli", "kilo-verme", "vejetaryen"],
+    allergens: ["sut", "gluten"],
+    sharedGroup: "mercimek-bulgur",
+    ingredients: [
+      { itemId: "kirmizi_mercimek", amount: 80 },
+      { itemId: "bulgur", amount: 45 },
+      { itemId: "sogan", amount: 60 },
+      { itemId: "salca", amount: 15 },
+      { itemId: "marul_roka", amount: 80 },
+      { itemId: "maydanoz", amount: 25 },
+      { itemId: "yogurt", amount: 150 },
+      { itemId: "zeytinyagi", amount: 10 }
+    ],
+    steps: [
+      { text: "Kırmızı mercimeği 1,5 bardak suda yumuşayana kadar 15 dk haşlayın.", seconds: 900 },
+      { text: "İnce bulguru ekleyip kapağını kapatın, 5 dk şişmesini bekleyin.", seconds: 300 },
+      { text: "Soğanı salça ve 1 tatlı kaşığı zeytinyağıyla kavurup harca ekleyin; maydanozla yoğurup marul + ayranla servis edin.", seconds: 300 }
+    ],
+    videoHook: "Diyette en çok özlenen lezzet! Sadece 1 tatlı kaşığı yağla efsane mercimek köftesi.",
+    videoScript: [
+      "0-5 sn: Marul yaprağına sarılan mercimek köftesi yakın çekim.",
+      "5-20 sn: Mercimek haşlama + ince bulgur + az yağlı salçalı soğan kavurma.",
+      "20-35 sn: Limon sıkma anı + bütçe notu: Porsiyonu sadece ~38 TL!"
+    ],
+    youtubeQuery: "diyet fit mercimek köftesi tarifi"
+  },
+  {
+    id: "ogl_ton_salata",
+    name: "5 Dakikada Bol Yeşillikli Ton Balığı Salatası",
+    mealType: "ogle",
+    prepMin: 5,
+    isQuick: true,
+    tier: "dengeli",
+    kcal: 385,
+    protein: 32,
+    carb: 24,
+    fat: 17,
+    dietTags: ["dengeli", "kilo-verme", "kas-yapma", "dusuk-karb", "glutensiz"],
+    allergens: ["balik"],
+    sharedGroup: "ton-yesillik",
+    ingredients: [
+      { itemId: "ton_baligi", amount: 120 },
+      { itemId: "marul_roka", amount: 100 },
+      { itemId: "domates", amount: 100 },
+      { itemId: "salatalik", amount: 100 },
+      { itemId: "nohut", amount: 60 },
+      { itemId: "limon", amount: 30 },
+      { itemId: "zeytinyagi", amount: 10 }
+    ],
+    steps: [
+      { text: "Marul, domates ve salatalığı iri doğrayıp geniş kaseye alın.", seconds: 120 },
+      { text: "Süzülmüş ton balığı, haşlanmış nohut, limon ve zeytinyağını ekleyip karıştırın.", seconds: 120 }
+    ],
+    videoHook: "Bugün yemek yapmaya sıfır halin varsa: 5 dakikada 32g proteinli tok tutan salata!",
+    videoScript: [
+      "0-5 sn: Kutu ton balığı açılır, kaseye yeşillikler düşer.",
+      "5-18 sn: Nohut + domates + limon sıkma hızlı montaj.",
+      "18-28 sn: Çatalla servis — 5 dk, sıfır bulaşık!"
+    ],
+    youtubeQuery: "nohutlu ton balıklı fit salata"
+  },
+  {
+    id: "ogl_yesil_mercimek_salata",
+    name: "Yoğurtlu & Cevizli Yeşil Mercimek Salatası",
+    mealType: "ogle",
+    prepMin: 15,
+    isQuick: false,
+    tier: "ekonomik",
+    kcal: 430,
+    protein: 23,
+    carb: 48,
+    fat: 15,
+    dietTags: ["dengeli", "kilo-verme", "vejetaryen", "glutensiz"],
+    allergens: ["sut", "kuruyemis"],
+    sharedGroup: "mercimek-bulgur",
+    ingredients: [
+      { itemId: "yesil_mercimek", amount: 85 },
+      { itemId: "yogurt", amount: 150 },
+      { itemId: "maydanoz", amount: 30 },
+      { itemId: "biber", amount: 60 },
+      { itemId: "ceviz", amount: 15 },
+      { itemId: "zeytinyagi", amount: 8 }
+    ],
+    steps: [
+      { text: "Yeşil mercimeği dağılmadan 15 dk haşlayıp süzün (önceden haşlandıysa 2 dk!).", seconds: 900 },
+      { text: "Doğranmış biber, maydanoz, sarımsaklı yoğurt ve cevizle harmanlayın.", seconds: 180 }
+    ],
+    videoHook: "Et yemeden 23g protein! Türk mutfağının en ucuz süper besiniyle efsane öğle kasesi.",
+    videoScript: [
+      "0-5 sn: Haşlanmış yeşil mercimek kaseye dökülür.",
+      "5-20 sn: Dereotu, kapya biber, sarımsaklı yoğurt ve kırılmış ceviz eklenir.",
+      "20-30 sn: Karıştırma anı + fiyat: Porsiyonu ~42 TL."
+    ],
+    youtubeQuery: "yoğurtlu yeşil mercimek salatası diyet"
+  },
+  {
+    id: "ogl_tavuk_lavas_durum",
+    name: "10 Dakikada Tavuklu Fit Lavaş Dürüm",
+    mealType: "ogle",
+    prepMin: 10,
+    isQuick: true,
+    tier: "ekonomik",
+    kcal: 440,
+    protein: 38,
+    carb: 36,
+    fat: 14,
+    dietTags: ["dengeli", "kilo-verme", "kas-yapma"],
+    allergens: ["sut", "gluten"],
+    sharedGroup: "lavas-hindi-yesillik",
+    ingredients: [
+      { itemId: "lavas", amount: 1 },
+      { itemId: "tavuk_gogus", amount: 130 },
+      { itemId: "suzme_yogurt", amount: 40 },
+      { itemId: "marul_roka", amount: 60 },
+      { itemId: "biber", amount: 50 },
+      { itemId: "zeytinyagi", amount: 8 }
+    ],
+    steps: [
+      { text: "Şerit doğranmış tavuk ve biberi baharatla tavada 6 dk pişirin.", seconds: 360 },
+      { text: "Lavaşa süzme yoğurt sürüp tavuk ve marulu yerleştirin, sarıp servis edin.", seconds: 120 }
+    ],
+    videoHook: "Döner krizine son! 10 dakikada 38g proteinli ev yapımı fit tavuk dürüm.",
+    videoScript: [
+      "0-5 sn: Sıcak tavada baharatlı tavuk şeritleri.",
+      "5-18 sn: Lavaş + sarımsaklı süzme yoğurt sos + tavuk + kıtır marul.",
+      "18-30 sn: Dürüm ortadan kesilir — 440 kcal, sıfır suçluluk!"
+    ],
+    youtubeQuery: "fit tavuk lavaş dürüm tarifi"
+  },
+  {
+    id: "ogl_kiymali_kabak",
+    name: "Kıymalı & Dereotlu Kabak Sandal",
+    mealType: "ogle",
+    prepMin: 25,
+    isQuick: false,
+    tier: "premium",
+    kcal: 430,
+    protein: 31,
+    carb: 18,
+    fat: 25,
+    dietTags: ["dengeli", "kilo-verme", "kas-yapma", "dusuk-karb", "glutensiz"],
+    allergens: ["sut"],
+    sharedGroup: "kabak-yogurt",
+    ingredients: [
+      { itemId: "kabak", amount: 250 },
+      { itemId: "dana_kiyma", amount: 110 },
+      { itemId: "domates", amount: 100 },
+      { itemId: "sogan", amount: 50 },
+      { itemId: "yogurt", amount: 100 },
+      { itemId: "maydanoz", amount: 20 }
+    ],
+    steps: [
+      { text: "Kabakları ikiye bölüp içini oyun; az yağla fırında veya tavada 10 dk yumuşatın.", seconds: 600 },
+      { text: "Soğan, kıyma ve domatesi tavada 10 dk kavurup kabakların içine doldurun.", seconds: 600 },
+      { text: "5 dk daha pişirip üstüne dereotlu yoğurtla servis edin.", seconds: 300 }
+    ],
+    videoHook: "Karnıyarık tadında ama kızartmasız! Düşük karbonhidratlı kıymalı kabak sandal.",
+    videoScript: [
+      "0-5 sn: Fırından çıkan kıymalı kabak sandal üstüne yoğurt dökülür.",
+      "5-22 sn: Kabak oyma + domatesli kıyma kavurma + doldurma.",
+      "22-35 sn: Çatal testi — sadece 18g karbonhidrat!"
+    ],
+    youtubeQuery: "fırında kıymalı kabak sandal diyet"
+  },
+
+  // ==================== AKŞAM YEMEKLERİ ====================
+  {
+    id: "aks_mantarli_ispanakli_tavuk",
+    name: "Mantarlı & Ispanaklı Fit Tavuk Sote",
+    mealType: "aksam",
+    prepMin: 18,
+    isQuick: false,
+    tier: "ekonomik",
+    kcal: 410,
+    protein: 45,
+    carb: 16,
+    fat: 17,
+    dietTags: ["dengeli", "kilo-verme", "kas-yapma", "dusuk-karb", "glutensiz"],
+    allergens: ["sut"],
+    sharedGroup: "tavuk-ispanak",
+    ingredients: [
+      { itemId: "tavuk_gogus", amount: 160 },
+      { itemId: "mantar", amount: 120 },
+      { itemId: "ispanak", amount: 100 },
+      { itemId: "suzme_yogurt", amount: 50 },
+      { itemId: "sogan", amount: 50 },
+      { itemId: "zeytinyagi", amount: 10 }
+    ],
+    steps: [
+      { text: "Tavukları yüksek ateşte 6 dk mühürleyip kenara alın.", seconds: 360 },
+      { text: "Aynı tavada soğan ve mantarı 6 dk soteleyin, ardından ıspanakları ekleyin.", seconds: 360 },
+      { text: "Tavukları geri alıp ocağı kısın; krema yerine 2 kaşık süzme yoğurt ekleyip 2 dk bağlayın.", seconds: 120 }
+    ],
+    videoHook: "Krema yok, 45g protein var! Süzme yoğurtla restoran kıvamında mantarlı tavuk sote.",
+    videoScript: [
+      "0-5 sn: Krema kutusuna çarpı işareti -> süzme yoğurt kaşıklanır!",
+      "5-20 sn: Tavuk + mantar + kahvaltıdan kalan ıspanak tek tavada buluşur.",
+      "20-35 sn: Tabaklama + 410 kcal, 45g protein!"
+    ],
+    youtubeQuery: "kremasız mantarlı ıspanaklı fit tavuk sote"
+  },
+  {
+    id: "aks_firin_uskumru",
+    name: "Fırında Limonlu Uskumru & Brokoli",
+    mealType: "aksam",
+    prepMin: 22,
+    isQuick: false,
+    tier: "ekonomik",
+    kcal: 435,
+    protein: 36,
+    carb: 14,
+    fat: 25,
+    dietTags: ["dengeli", "kilo-verme", "kas-yapma", "dusuk-karb", "glutensiz"],
+    allergens: ["balik"],
+    sharedGroup: "balik-brokoli",
+    ingredients: [
+      { itemId: "uskumru", amount: 180 },
+      { itemId: "brokoli", amount: 180 },
+      { itemId: "limon", amount: 40 },
+      { itemId: "sogan", amount: 50 },
+      { itemId: "zeytinyagi", amount: 10 }
+    ],
+    steps: [
+      { text: "Yağlı kağıt serili tepsiye uskumru fileto, brokoli çiçekleri ve halka soğanı dizin.", seconds: 180 },
+      { text: "Zeytinyağı, limon suyu, kekik ve tuz gezdirip 200°C fırında 18 dk pişirin.", seconds: 1080 }
+    ],
+    videoHook: "Somon pahalıysa çözüm burada: Aynı Omega-3, yarı fiyatına fırında çıtır uskumru!",
+    videoScript: [
+      "0-5 sn: Tek tepside balık ve brokoli — sıfır kızartma kokusu!",
+      "5-20 sn: Limon + kekik gezdirme ve fırına veriş.",
+      "20-30 sn: Fırından çıkınca çatal ile ayrılan balık dokusu."
+    ],
+    youtubeQuery: "fırında uskumru brokoli diyet tarifi"
+  },
+  {
+    id: "aks_firin_somon",
+    name: "Fırında Zeytinyağlı Somon & Brokoli",
+    mealType: "aksam",
+    prepMin: 20,
+    isQuick: false,
+    tier: "premium",
+    kcal: 490,
+    protein: 38,
+    carb: 14,
+    fat: 30,
+    dietTags: ["dengeli", "kilo-verme", "kas-yapma", "dusuk-karb", "glutensiz"],
+    allergens: ["balik"],
+    sharedGroup: "balik-brokoli",
+    ingredients: [
+      { itemId: "somon", amount: 170 },
+      { itemId: "brokoli", amount: 180 },
+      { itemId: "limon", amount: 40 },
+      { itemId: "zeytinyagi", amount: 10 }
+    ],
+    steps: [
+      { text: "Somon ve brokoliyi yağlı kağıda alıp limon ve zeytinyağı ile soslayın.", seconds: 180 },
+      { text: "200°C fırında 16 dk pişirip sıcak servis edin.", seconds: 960 }
+    ],
+    videoHook: "16 dakikada tek tepsi akşam yemeği: Somon ve çıtır brokoli!",
+    videoScript: [
+      "0-6 sn: Tepsi hazırlığı — 3 dk hazırlık, 16 dk fırın.",
+      "6-25 sn: Pişmiş somonun üstüne limon sıkma anı."
+    ],
+    youtubeQuery: "fırında somon brokoli tarifi"
+  },
+  {
+    id: "aks_yogurtlu_kabak_sote",
+    name: "10 Dakikada Sarımsaklı Yoğurtlu Kabak Sote",
+    mealType: "aksam",
+    prepMin: 10,
+    isQuick: true,
+    tier: "ekonomik",
+    kcal: 310,
+    protein: 18,
+    carb: 24,
+    fat: 15,
+    dietTags: ["dengeli", "kilo-verme", "dusuk-karb", "vejetaryen", "glutensiz"],
+    allergens: ["sut", "kuruyemis"],
+    sharedGroup: "kabak-yogurt",
+    ingredients: [
+      { itemId: "kabak", amount: 300 },
+      { itemId: "suzme_yogurt", amount: 120 },
+      { itemId: "ceviz", amount: 15 },
+      { itemId: "maydanoz", amount: 20 },
+      { itemId: "zeytinyagi", amount: 10 }
+    ],
+    steps: [
+      { text: "Kabakları jülyen doğrayıp yüksek ateşte 7 dk diri kalacak şekilde soteleyin.", seconds: 420 },
+      { text: "Tabağa alıp üstüne sarımsaklı süzme yoğurt, dereotu ve ceviz serpin.", seconds: 120 }
+    ],
+    videoHook: "Öğlen ağır kaçırdıysan akşam kurtarıcısı: 10 dakikada 310 kalorilik yoğurtlu kabak!",
+    videoScript: [
+      "0-5 sn: 'Dışarıda kaçamak mı yaptın? Akşam bunu ye dengele!'",
+      "5-20 sn: Tavada cızırdayan kabaklar + sarımsaklı yoğurt + ceviz.",
+      "20-30 sn: Sadece 310 kcal ve aşırı doyurucu."
+    ],
+    youtubeQuery: "yoğurtlu kabak sote diyet tarifi"
+  },
+  {
+    id: "aks_kirmizi_mercimek_corba",
+    name: "Zerdeçallı Mercimek Çorbası + Lorlu Salata",
+    mealType: "aksam",
+    prepMin: 20,
+    isQuick: false,
+    tier: "ekonomik",
+    kcal: 360,
+    protein: 22,
+    carb: 44,
+    fat: 10,
+    dietTags: ["dengeli", "kilo-verme", "vejetaryen", "glutensiz"],
+    allergens: ["sut"],
+    sharedGroup: "mercimek-bulgur",
+    ingredients: [
+      { itemId: "kirmizi_mercimek", amount: 75 },
+      { itemId: "sogan", amount: 60 },
+      { itemId: "lor_peyniri", amount: 60 },
+      { itemId: "marul_roka", amount: 80 },
+      { itemId: "limon", amount: 30 },
+      { itemId: "zeytinyagi", amount: 8 }
+    ],
+    steps: [
+      { text: "Soğan ve mercimeği 1 tatlı kaşığı yağ ve baharatla 15 dk haşlayıp blenderdan geçirin.", seconds: 900 },
+      { text: "Yanına bol limonlu lor peynirli yeşil salata hazırlayıp servis edin.", seconds: 180 }
+    ],
+    videoHook: "Hafif, ucuz ve sıcacık: 360 kaloride hem çorba hem proteinli salata!",
+    videoScript: [
+      "0-5 sn: Kaseye dökülen altın rengi mercimek çorbası.",
+      "5-20 sn: Yanına 60g lorlu yeşil salata — akşam şişkinlik yapmaz."
+    ],
+    youtubeQuery: "diyet zerdeçallı mercimek çorbası"
+  },
+  {
+    id: "aks_yorgun_yumurta_tabagi",
+    name: "5 Dakikada Yorgun Akşam Kurtarıcısı (Haşlama + Salata)",
+    mealType: "aksam",
+    prepMin: 5,
+    isQuick: true,
+    tier: "ekonomik",
+    kcal: 330,
+    protein: 24,
+    carb: 16,
+    fat: 18,
+    dietTags: ["dengeli", "kilo-verme", "kas-yapma", "dusuk-karb", "vejetaryen", "glutensiz"],
+    allergens: ["yumurta", "sut"],
+    sharedGroup: "yumurta-domates-lor",
+    ingredients: [
+      { itemId: "yumurta", amount: 2 },
+      { itemId: "lor_peyniri", amount: 60 },
+      { itemId: "domates", amount: 120 },
+      { itemId: "salatalik", amount: 120 },
+      { itemId: "zeytinyagi", amount: 8 }
+    ],
+    steps: [
+      { text: "Yumurtaları 6 dk kayısı haşlayın (veya tavada kırın).", seconds: 360 },
+      { text: "Domates, salatalık ve loru kekik-zeytinyağıyla tabağa dizin.", seconds: 90 }
+    ],
+    videoHook: "Eve bitkin geldin diye yemek söyleme! 5 dakikada diyetini bozmayan pratik tabak.",
+    videoScript: [
+      "0-5 sn: Yemek sipariş uygulamasını kapat -> yumurtayı koy.",
+      "5-20 sn: Lor, domates, salatalık, kekik — 330 kcal, 24g protein."
+    ],
+    youtubeQuery: "5 dakikada pratik diyet akşam yemeği"
+  },
+  {
+    id: "aks_tavuk_but_sebze",
+    name: "Fırında Baharatlı Tavuk & Biber Tepsisi",
+    mealType: "aksam",
+    prepMin: 25,
+    isQuick: false,
+    tier: "ekonomik",
+    kcal: 465,
+    protein: 40,
+    carb: 22,
+    fat: 23,
+    dietTags: ["dengeli", "kilo-verme", "kas-yapma", "dusuk-karb", "glutensiz"],
+    allergens: ["sut"],
+    sharedGroup: "tavuk-ispanak",
+    ingredients: [
+      { itemId: "tavuk_but", amount: 160 },
+      { itemId: "biber", amount: 100 },
+      { itemId: "domates", amount: 100 },
+      { itemId: "sogan", amount: 60 },
+      { itemId: "yogurt", amount: 100 },
+      { itemId: "zeytinyagi", amount: 8 }
+    ],
+    steps: [
+      { text: "Tavuk, biber, soğan ve domatesi salça, kekik ve zeytinyağıyla harmanlayın.", seconds: 240 },
+      { text: "200°C fırında 22 dk pişirip yanında yoğurtla servis edin.", seconds: 1320 }
+    ],
+    videoHook: "Tavuk göğsünden sıkıldıysan fırında lokum gibi baharatlı tavuk tepsisi!",
+    videoScript: [
+      "0-5 sn: Renkli biber ve tavuklar tek tepside harmanlanır.",
+      "5-22 sn: Fırından nar gibi kızarmış çıkış + yoğurt eşliği."
+    ],
+    youtubeQuery: "fırında sebzeli tavuk but diyet"
+  },
+
+  // ==================== ARA ÖĞÜNLER ====================
+  {
+    id: "ara_kefir_elma_ceviz",
+    name: "1 Bardak Kefir + Elma & Ceviz",
+    mealType: "ara",
+    prepMin: 2,
+    isQuick: true,
+    tier: "ekonomik",
+    kcal: 220,
+    protein: 9,
+    carb: 26,
+    fat: 9,
+    dietTags: ["dengeli", "kilo-verme", "kas-yapma", "vejetaryen", "glutensiz"],
+    allergens: ["sut", "kuruyemis"],
+    sharedGroup: "yulaf-yogurt-muz",
+    ingredients: [
+      { itemId: "kefir", amount: 200 },
+      { itemId: "elma", amount: 140 },
+      { itemId: "ceviz", amount: 12 }
+    ],
+    steps: [
+      { text: "1 su bardağı soğuk kefirin yanında tarçınlı elma dilimleri ve 2 ceviz tüketin.", seconds: 60 }
+    ],
+    videoHook: "Tatlı krizini 2 dakikada kesen bağırsak dostu Türk ara öğünü!",
+    videoScript: ["0-15 sn: Kefir bardağa dökülür, tarçınlı elma + 2 ceviz."],
+    youtubeQuery: "kefir elma tarçın ara öğün"
+  },
+  {
+    id: "ara_yogurt_leblebi",
+    name: "Tarçınlı Yoğurt & Sarı Leblebi",
+    mealType: "ara",
+    prepMin: 2,
+    isQuick: true,
+    tier: "ekonomik",
+    kcal: 195,
+    protein: 11,
+    carb: 24,
+    fat: 6,
+    dietTags: ["dengeli", "kilo-verme", "vejetaryen", "glutensiz"],
+    allergens: ["sut"],
+    sharedGroup: "mercimek-bulgur",
+    ingredients: [
+      { itemId: "yogurt", amount: 150 },
+      { itemId: "leblebi", amount: 30 }
+    ],
+    steps: [
+      { text: "1 kase yoğurdun üstüne tarçın serpip 1 avuç sarı leblebiyle tüketin.", seconds: 60 }
+    ],
+    videoHook: "En ucuz, en tok tutan diyet ara öğünü — porsiyonu sadece 15 TL!",
+    videoScript: ["0-15 sn: Yoğurt + tarçın + çıtır leblebi."],
+    youtubeQuery: "leblebi yoğurt diyet ara öğün"
+  },
+  {
+    id: "ara_muz_fistik_ezmesi",
+    name: "Fıstık Ezmeli Muz Dilimleri (Spor Öncesi)",
+    mealType: "ara",
+    prepMin: 3,
+    isQuick: true,
+    tier: "dengeli",
+    kcal: 245,
+    protein: 8,
+    carb: 30,
+    fat: 11,
+    dietTags: ["dengeli", "kas-yapma", "vejetaryen", "glutensiz"],
+    allergens: ["kuruyemis"],
+    sharedGroup: "yulaf-yogurt-muz",
+    ingredients: [
+      { itemId: "muz", amount: 100 },
+      { itemId: "fistik_ezmesi", amount: 20 }
+    ],
+    steps: [
+      { text: "Muzu dilimleyip üstüne 1 yemek kaşığı şekersiz fıstık ezmesi sürün.", seconds: 90 }
+    ],
+    videoHook: "Paketli protein barlara 70 TL verme: 3 dakikada doğal enerji bombası!",
+    videoScript: ["0-15 sn: Muz dilimlerine fıstık ezmesi sürülür."],
+    youtubeQuery: "muz fıstık ezmesi fit ara öğün"
+  },
+  {
+    id: "ara_badem_sut",
+    name: "Tarçınlı Süt & Çiğ Badem",
+    mealType: "ara",
+    prepMin: 2,
+    isQuick: true,
+    tier: "premium",
+    kcal: 215,
+    protein: 10,
+    carb: 16,
+    fat: 12,
+    dietTags: ["dengeli", "kilo-verme", "kas-yapma", "dusuk-karb", "vejetaryen", "glutensiz"],
+    allergens: ["sut", "kuruyemis"],
+    sharedGroup: "yulaf-yogurt-muz",
+    ingredients: [
+      { itemId: "sut", amount: 200 },
+      { itemId: "badem", amount: 20 }
+    ],
+    steps: [
+      { text: "1 bardak ılık tarçınlı süt ile 12-15 adet çiğ badem tüketin.", seconds: 60 }
+    ],
+    videoHook: "Gece açlığını bastıran 2 dakikalık tarçınlı süt rutini.",
+    videoScript: ["0-15 sn: Ilık süte tarçın eklenir + 12 badem."],
+    youtubeQuery: "tarçınlı süt badem ara öğün"
+  }
+];
+
+</script>
+  <script>
+// SofraAI - Opsiyonel Gerçek AI Bağlayıcısı (Gemini / OpenAI)
+// API anahtarı yoksa yerel 4 ajanlı motor eksiksiz çalışır; anahtar girilirse gerçek LLM yanıtı eklenir.
+
+window.SofraLLM = {
+  async askCoach({ provider, apiKey, userMessage, contextSummary }) {
+    if (!apiKey || !apiKey.trim()) {
+      return null;
+    }
+
+    const systemPrompt =
+      "Sen SofraAI'nin Yönetici Ajanısın. Türkiye odaklı 4 ajanlı (Yönetici, Diyetisyen, Şef, Marketçi) " +
+      "iki yönlü bir beslenme, Türk mutfağı fit tarif ve bütçe dostu market ekibini yönetiyorsun. " +
+      "Kısa, net, somut ve sıcak Türkçe yanıt ver. En fazla 4 kısa madde halinde ilgili ajanların (Diyetisyen, Şef, Marketçi) " +
+      "ne önerdiğini yaz. Gerçekçi Türk mutfağı ve TL bütçe bilinciyle konuş.";
+
+    const userPrompt = `Mevcut Plan Özeti:\n${contextSummary}\n\nKullanıcı Mesajı: ${userMessage}`;
+
+    if (provider === "gemini") {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
+      const res = await fetch(url, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+          generationConfig: { temperature: 0.6, maxOutputTokens: 450 }
+        })
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`Gemini API hatası (${res.status}): ${errText.slice(0, 140)}`);
+      }
+      const data = await res.json();
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || null;
+    }
+
+    if (provider === "openai") {
+      const res = await fetch("https://api.openai.com/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey.trim()}`
+        },
+        body: JSON.stringify({
+          model: "gpt-4o-mini",
+          temperature: 0.6,
+          max_tokens: 450,
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userPrompt }
+          ]
+        })
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`OpenAI API hatası (${res.status}): ${errText.slice(0, 140)}`);
+      }
+      const data = await res.json();
+      return data?.choices?.[0]?.message?.content || null;
+    }
+
+    return null;
+  }
+};
+
+</script>
+  <script>
+// SofraAI - 4 Ajanlı İki Yönlü Orkestrasyon Motoru
+// Yönetici (Orkestratör) <-> Diyetisyen <-> Şef <-> Marketçi
+
+window.AGENT_META = {
+  yonetici: { name: "Yönetici Ajan", role: "Orkestratör", icon: "compass", color: "#18181B" },
+  diyetisyen: { name: "Diyetisyen Ajan", role: "Beslenme ve Makro", icon: "salad", color: "#2F5E4E" },
+  sef: { name: "Şef Ajan", role: "Türk Mutfağı ve Video", icon: "chef", color: "#C2593F" },
+  marketci: { name: "Marketçi Ajan", role: "TL Bütçe ve Sıfır İsraf", icon: "bag", color: "#334155" }
+};
+
+window.DAY_NAMES = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"];
+window.MEAL_LABELS = {
+  kahvalti: "Kahvaltı",
+  ogle: "Öğle",
+  aksam: "Akşam",
+  ara: "Ara Öğün"
+};
+
+window.SofraEngine = (function () {
+  function nowTime() {
+    const d = new Date();
+    return d.toLocaleTimeString("tr-TR", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  function createLog(agent, direction, text) {
+    return {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      time: nowTime(),
+      agent,
+      direction, // "ileri" | "geri" | "bilgi"
+      text
+    };
+  }
+
+  function getRecipeById(id) {
+    return window.RECIPES.find((r) => r.id === id);
+  }
+
+  function getItemPrice(itemId, profile, customPrices) {
+    if (customPrices && typeof customPrices[itemId] === "number" && customPrices[itemId] > 0) {
+      return customPrices[itemId];
+    }
+    const item = window.MARKET_ITEMS[itemId];
+    if (!item) return 0;
+    return profile.marketBand === "std" ? item.priceStd : item.priceEco;
+  }
+
+  function filterRecipes(mealType, profile, opts = {}) {
+    const allergies = profile.allergens || [];
+    const maxPrep = opts.forceQuick ? 10 : (profile.maxPrepMin || 30);
+    const diet = profile.dietType || "dengeli";
+
+    let candidates = window.RECIPES.filter((r) => {
+      if (r.mealType !== mealType) return false;
+      if (r.prepMin > maxPrep) return false;
+      if (opts.forceQuick && !r.isQuick) return false;
+      if (opts.economicOnly && r.tier === "premium") return false;
+      if (allergies.some((a) => r.allergens.includes(a))) return false;
+      if (diet !== "dengeli" && !r.dietTags.includes(diet)) return false;
+      return true;
+    });
+
+    // Kısıt çok dar gelirse süre veya diyet filtresini yumuşat ama alerjiyi ASLA bozma
+    if (candidates.length === 0) {
+      candidates = window.RECIPES.filter((r) => {
+        if (r.mealType !== mealType) return false;
+        if (allergies.some((a) => r.allergens.includes(a))) return false;
+        if (opts.forceQuick && r.prepMin > 12) return false;
+        return true;
+      });
+    }
+    if (candidates.length === 0) {
+      candidates = window.RECIPES.filter((r) => r.mealType === mealType);
+    }
+    return candidates;
+  }
+
+  // Sıfır İsraf + Kiler uyumu + çeşitlilik puanlayıcısı
+  function scoreRecipe(recipe, usedIngredients, pantrySet, recentIds, preferEco) {
+    let score = 0;
+    // Ev kilerindeki malzemeleri kullanma bonusu
+    for (const ing of recipe.ingredients) {
+      if (pantrySet.has(ing.itemId)) score += 3;
+      if (usedIngredients.has(ing.itemId)) score += 4; // Ortak malzeme -> Sıfır İsraf!
+    }
+    // Ekonomik mod bonusu
+    if (preferEco) {
+      if (recipe.tier === "ekonomik") score += 6;
+      if (recipe.tier === "premium") score -= 8;
+    }
+    // Üst üste aynı yemeği önle (ama 2 gün sonra tekrar kullanabilir)
+    if (recentIds.includes(recipe.id)) score -= 7;
+    return score;
+  }
+
+  // Marketçi Ajan: Planı analiz edip reyon bazlı TL sepeti & israf raporu çıkarır
+  function computeMarketList(planDays, profile, pantryIds, customPrices) {
+    const pantrySet = new Set(pantryIds || []);
+    const totals = {}; // itemId -> { amount, recipes: Set }
+
+    for (const day of planDays) {
+      for (const slot of ["kahvalti", "ogle", "aksam", "ara"]) {
+        const entry = day.meals[slot];
+        if (!entry || entry.eatenOut) continue;
+        const recipe = getRecipeById(entry.recipeId);
+        if (!recipe) continue;
+        for (const ing of recipe.ingredients) {
+          if (!totals[ing.itemId]) {
+            totals[ing.itemId] = { amount: 0, recipeNames: new Set(), mealCount: 0 };
+          }
+          totals[ing.itemId].amount += ing.amount;
+          totals[ing.itemId].recipeNames.add(recipe.name);
+          totals[ing.itemId].mealCount += 1;
+        }
+      }
+    }
+
+    const items = [];
+    let totalEco = 0;
+    let totalStd = 0;
+    let totalActive = 0;
+    let pantrySavedTl = 0;
+    let sharedItemsCount = 0;
+
+    for (const [itemId, usage] of Object.entries(totals)) {
+      const meta = window.MARKET_ITEMS[itemId];
+      if (!meta) continue;
+
+      const packsNeeded = Math.max(1, Math.ceil(usage.amount / meta.packSize));
+      const unitPriceActive = getItemPrice(itemId, profile, customPrices);
+      const costActive = packsNeeded * unitPriceActive;
+      const costEco = packsNeeded * (customPrices?.[itemId] || meta.priceEco);
+      const costStd = packsNeeded * (customPrices?.[itemId] || meta.priceStd);
+      const inPantry = pantrySet.has(itemId);
+      const isShared = usage.recipeNames.size >= 2;
+
+      if (isShared) sharedItemsCount += 1;
+
+      if (inPantry) {
+        pantrySavedTl += costActive;
+      } else {
+        totalActive += costActive;
+        totalEco += costEco;
+        totalStd += costStd;
+      }
+
+      items.push({
+        itemId,
+        name: meta.name,
+        aisle: meta.aisle,
+        unit: meta.unit,
+        neededAmount: Math.round(usage.amount * 10) / 10,
+        packSize: meta.packSize,
+        packLabel: meta.packLabel,
+        packsNeeded,
+        unitPrice: unitPriceActive,
+        totalPrice: costActive,
+        inPantry,
+        isShared,
+        usedInRecipes: Array.from(usage.recipeNames),
+        query: meta.query,
+        swapTo: meta.swapTo || null,
+        swapReason: meta.swapReason || null
+      });
+    }
+
+    items.sort((a, b) => a.aisle.localeCompare(b.aisle) || b.totalPrice - a.totalPrice);
+
+    const totalItemCount = items.length || 1;
+    const zeroWasteScore = Math.min(100, Math.round((sharedItemsCount / totalItemCount) * 100 + 25));
+
+    return {
+      items,
+      totalActive: Math.round(totalActive),
+      totalEco: Math.round(totalEco),
+      totalStd: Math.round(totalStd),
+      pantrySavedTl: Math.round(pantrySavedTl),
+      sharedItemsCount,
+      zeroWasteScore,
+      budgetDiff: Math.round(profile.budgetTl - totalActive)
+    };
+  }
+
+  // Tam İleri + Geri Beslemeli Plan Oluşturucu
+  function generateFullPlan(profile, pantryIds, customPrices, existingLogs = []) {
+    const logs = [...existingLogs];
+    const daysCount = profile.days || 5;
+    const pantrySet = new Set(pantryIds || []);
+    const usedIngredients = new Set();
+    const recentBySlot = { kahvalti: [], ogle: [], aksam: [], ara: [] };
+    const planDays = [];
+
+    logs.unshift(
+      createLog(
+        "yonetici",
+        "ileri",
+        `${daysCount} günlük, ${profile.targetKcal} kcal/gün ve ${profile.budgetTl} TL bütçe kilitli Türk mutfağı planı başlatıldı.`
+      )
+    );
+
+    // 1. DİYETİSYEN + ŞEF: Günleri ve ortak malzemeli havuzu oluştur
+    for (let d = 0; d < daysCount; d++) {
+      const meals = {};
+      for (const slot of ["kahvalti", "ogle", "aksam", "ara"]) {
+        const candidates = filterRecipes(slot, profile, { economicOnly: false });
+        candidates.sort((a, b) => {
+          const sa = scoreRecipe(a, usedIngredients, pantrySet, recentBySlot[slot], false);
+          const sb = scoreRecipe(b, usedIngredients, pantrySet, recentBySlot[slot], false);
+          return sb - sa;
+        });
+
+        // Çeşitlilik için ilk 2 aday arasında dönüşüm yap
+        const pickIndex = candidates.length > 1 && d % 2 === 1 && recentBySlot[slot][0] === candidates[0].id ? 1 : 0;
+        const chosen = candidates[pickIndex] || candidates[0];
+        meals[slot] = {
+          recipeId: chosen.id,
+          eatenOut: false,
+          swappedReason: null
+        };
+        recentBySlot[slot] = [chosen.id, ...recentBySlot[slot].slice(0, 1)];
+        chosen.ingredients.forEach((i) => usedIngredients.add(i.itemId));
+      }
+
+      planDays.push({
+        dayIndex: d,
+        label: window.DAY_NAMES[d % 7],
+        meals
+      });
+    }
+
+    logs.unshift(
+      createLog(
+        "diyetisyen",
+        "ileri",
+        `${daysCount} günlük esnek beslenme havuzu kuruldu (${profile.dietType} profili, alerji filtresi aktif).`
+      )
+    );
+
+    logs.unshift(
+      createLog(
+        "sef",
+        "ileri",
+        `${daysCount * 4} Türk mutfağı fit tarifi, adım adım pişirme süreleri ve 30-45 sn video senaryoları bağlandı.`
+      )
+    );
+
+    // 2. MARKETÇİ: Sepeti hesapla
+    let market = computeMarketList(planDays, profile, pantryIds, customPrices);
+    logs.unshift(
+      createLog(
+        "marketci",
+        "ileri",
+        `İlk market sepeti hesaplandı: ${market.totalActive} TL (Ev kilerinden ${market.pantrySavedTl} TL tasarruf, ${market.sharedItemsCount} ortak malzeme).`
+      )
+    );
+
+    // 3. İKİ YÖNLÜ GERİ BESLEME: Bütçe aşıldıysa Marketçi -> Yönetici -> Diyetisyen & Şef otomatik takas!
+    if (market.totalActive > profile.budgetTl) {
+      const beforeTl = market.totalActive;
+      const overflow = beforeTl - profile.budgetTl;
+
+      logs.unshift(
+        createLog(
+          "marketci",
+          "geri",
+          `BÜTÇE UYARISI: Sepet ${beforeTl} TL ile hedefi ${overflow} TL aştı! Yönetici'ye ekonomik takas sinyali gönderildi.`
+        )
+      );
+
+      let swapCount = 0;
+      for (const day of planDays) {
+        for (const slot of ["aksam", "ogle", "kahvalti", "ara"]) {
+          const cur = getRecipeById(day.meals[slot].recipeId);
+          if (!cur || cur.tier === "ekonomik") continue;
+
+          const ecoCandidates = filterRecipes(slot, profile, { economicOnly: true }).filter(
+            (r) => r.tier === "ekonomik" && r.id !== cur.id
+          );
+          if (ecoCandidates.length > 0) {
+            ecoCandidates.sort(
+              (a, b) =>
+                scoreRecipe(b, usedIngredients, pantrySet, [], true) -
+                scoreRecipe(a, usedIngredients, pantrySet, [], true)
+            );
+            const replacement = ecoCandidates[0];
+            day.meals[slot] = {
+              recipeId: replacement.id,
+              eatenOut: false,
+              swappedReason: `Bütçe takası (${cur.name} yerine)`
+            };
+            swapCount += 1;
+            market = computeMarketList(planDays, profile, pantryIds, customPrices);
+            if (market.totalActive <= profile.budgetTl) break;
+          }
+        }
+        if (market.totalActive <= profile.budgetTl) break;
+      }
+
+      if (swapCount > 0) {
+        const saved = beforeTl - market.totalActive;
+        logs.unshift(
+          createLog(
+            "yonetici",
+            "geri",
+            `İki yönlü revizyon tamamlandı: ${swapCount} öğün besin değerini koruyan ekonomik Türk tarifleriyle değiştirildi (${saved} TL tasarruf → yeni toplam ${market.totalActive} TL).`
+          )
+        );
+      } else {
+        logs.unshift(
+          createLog(
+            "yonetici",
+            "geri",
+            `Tüm öğünler zaten en ekonomik seviyede (${market.totalActive} TL). Evdeki kileri işaretleyerek veya gün sayısını azaltarak tutarı daha da düşürebilirsin.`
+          )
+        );
+      }
+    }
+
+    return { planDays, market, logs: logs.slice(0, 30) };
+  }
+
+  // Şikayet Çözümü 1: "Dışarıda Yedim" -> Geri bildirimle kalan günü/ertesi günü dengele + marketten düş
+  function handleEatenOut(state, dayIndex, slot) {
+    const planDays = structuredClone(state.planDays);
+    const day = planDays[dayIndex];
+    if (!day) return state;
+
+    const oldRecipe = getRecipeById(day.meals[slot].recipeId);
+    day.meals[slot].eatenOut = !day.meals[slot].eatenOut;
+    const isNowOut = day.meals[slot].eatenOut;
+
+    const logs = [...state.logs];
+    const beforeMarket = computeMarketList(state.planDays, state.profile, state.pantryIds, state.customPrices);
+
+    if (isNowOut) {
+      logs.unshift(
+        createLog(
+          "yonetici",
+          "geri",
+          `${day.label} ${window.MEAL_LABELS[slot]} için "Dışarıda Yedim" tetiklendi → Diyetisyen ve Marketçi güncelleniyor.`
+        )
+      );
+
+      // Eğer öğle dışarıda yendiyse aynı gün akşamını hafiflet; akşam dışarıda yendiyse sonraki günün akşamını hafiflet
+      const targetDayIdx = slot === "aksam" ? Math.min(planDays.length - 1, dayIndex + 1) : dayIndex;
+      const lightOption = filterRecipes("aksam", state.profile, { economicOnly: true }).find(
+        (r) => r.kcal <= 360
+      );
+      if (lightOption && !planDays[targetDayIdx].meals.aksam.eatenOut && planDays[targetDayIdx].meals.aksam.recipeId !== lightOption.id) {
+        planDays[targetDayIdx].meals.aksam = {
+          recipeId: lightOption.id,
+          eatenOut: false,
+          swappedReason: "Dışarıda yeme dengesi (hafif öğün)"
+        };
+        logs.unshift(
+          createLog(
+            "diyetisyen",
+            "geri",
+            `Kalori dengesi için ${planDays[targetDayIdx].label} akşamı hafif "${lightOption.name}" (${lightOption.kcal} kcal) olarak dengelendi.`
+          )
+        );
+      }
+    } else {
+      logs.unshift(
+        createLog(
+          "yonetici",
+          "bilgi",
+          `${day.label} ${window.MEAL_LABELS[slot]} (${oldRecipe?.name || ""}) tekrar ev planına geri alındı.`
+        )
+      );
+    }
+
+    const market = computeMarketList(planDays, state.profile, state.pantryIds, state.customPrices);
+    const diff = beforeMarket.totalActive - market.totalActive;
+    if (isNowOut) {
+      logs.unshift(
+        createLog(
+          "marketci",
+          "geri",
+          `Alışveriş listesi güncellendi${diff > 0 ? ` (${diff} TL eksildi → ${market.totalActive} TL)` : ` (yeni toplam: ${market.totalActive} TL)`}.`
+        )
+      );
+    }
+
+    return { ...state, planDays, market, logs: logs.slice(0, 30) };
+  }
+
+  // Şikayet Çözümü 2: "Bugün Yorgunum (5-10 dk)" -> Şef hızlı tarif verir, Diyetisyen ve Marketçi uyarlanır
+  function handleTiredQuickSwap(state, dayIndex, slot) {
+    const planDays = structuredClone(state.planDays);
+    const day = planDays[dayIndex];
+    if (!day) return state;
+
+    const currentId = day.meals[slot].recipeId;
+    const quickList = filterRecipes(slot, state.profile, { forceQuick: true });
+    const picked = quickList.find((r) => r.id !== currentId) || quickList[0];
+    if (!picked) return state;
+
+    day.meals[slot] = {
+      recipeId: picked.id,
+      eatenOut: false,
+      swappedReason: `Yorgun gün modu (${picked.prepMin} dk)`
+    };
+
+    const market = computeMarketList(planDays, state.profile, state.pantryIds, state.customPrices);
+    const logs = [...state.logs];
+
+    logs.unshift(
+      createLog(
+        "sef",
+        "geri",
+        `${day.label} ${window.MEAL_LABELS[slot]} için ${picked.prepMin} dakikalık pratik "${picked.name}" hazırlandı.`
+      )
+    );
+    logs.unshift(
+      createLog(
+        "marketci",
+        "geri",
+        `Hızlı tarif değişimine göre market listesi güncellendi (Güncel toplam: ${market.totalActive} TL).`
+      )
+    );
+
+    return { ...state, planDays, market, logs: logs.slice(0, 30) };
+  }
+
+  // Öğün Değiştir (Esnek Havuz)
+  function handleCycleMeal(state, dayIndex, slot) {
+    const planDays = structuredClone(state.planDays);
+    const day = planDays[dayIndex];
+    if (!day) return state;
+
+    const candidates = filterRecipes(slot, state.profile);
+    if (candidates.length <= 1) return state;
+
+    const curIdx = candidates.findIndex((r) => r.id === day.meals[slot].recipeId);
+    const nextRecipe = candidates[(curIdx + 1) % candidates.length];
+
+    day.meals[slot] = {
+      recipeId: nextRecipe.id,
+      eatenOut: false,
+      swappedReason: "Esnek havuz değişimi"
+    };
+
+    const market = computeMarketList(planDays, state.profile, state.pantryIds, state.customPrices);
+    const logs = [
+      createLog(
+        "diyetisyen",
+        "bilgi",
+        `${day.label} ${window.MEAL_LABELS[slot]} → "${nextRecipe.name}" (${nextRecipe.kcal} kcal, ${nextRecipe.protein}g protein) olarak değiştirildi.`
+      ),
+      ...state.logs
+    ].slice(0, 30);
+
+    return { ...state, planDays, market, logs };
+  }
+
+  // Doğal Türkçe Yönetici Komut Yorumlayıcısı (İki Yönlü Sohbet)
+  function parseNaturalCommand(state, rawText) {
+    const text = (rawText || "").toLowerCase().trim();
+    if (!text) return { nextState: state, reply: "Nasıl yardımcı olayım? Örn: 'Bütçemi 1400 TL yap' veya 'Bugün çok yorgunum'." };
+
+    let nextState = structuredClone(state);
+    const actions = [];
+
+    // 1. Bütçe değişikliği algıla ("1200 tl", "1500 lira", "bütçe 1000")
+    const budgetMatch = text.match(/(\d{3,5})\s*(tl|₺|lira|bütçe)?/);
+    if (budgetMatch && (text.includes("bütçe") || text.includes("tl") || text.includes("lira") || text.includes("₺") || text.includes("pahalı"))) {
+      const newBudget = Math.max(400, Math.min(15000, parseInt(budgetMatch[1], 10)));
+      nextState.profile.budgetTl = newBudget;
+      const rebuilt = generateFullPlan(nextState.profile, nextState.pantryIds, nextState.customPrices, nextState.logs);
+      nextState.planDays = rebuilt.planDays;
+      nextState.market = rebuilt.market;
+      nextState.logs = rebuilt.logs;
+      actions.push(`Haftalık bütçen ${newBudget} TL olarak ayarlandı; daha ekonomik tariflere geçilerek sepet ${rebuilt.market.totalActive} TL'ye düşürüldü.`);
+    }
+
+    // 2. Dışarıda yedim / kaçamak
+    if (text.includes("dışarı") || text.includes("disari") || text.includes("kaçamak") || text.includes("kacamak") || text.includes("bozuldu")) {
+      const slot = text.includes("öğle") || text.includes("ogle") ? "ogle" : "aksam";
+      nextState = handleEatenOut(nextState, 0, slot);
+      actions.push(`Bugünün ${window.MEAL_LABELS[slot].toLowerCase()} öğünü "Dışarıda Yedim" işaretlendi; kalan gün dengelendi ve malzemeler alışveriş listesinden düşüldü.`);
+    }
+
+    // 3. Yorgunum / 5 dakika / hızlı
+    if (text.includes("yorgun") || text.includes("5 dk") || text.includes("5 dak") || text.includes("hızlı") || text.includes("hizli") || text.includes("vaktim yok")) {
+      nextState = handleTiredQuickSwap(nextState, 0, "aksam");
+      const newRec = getRecipeById(nextState.planDays[0].meals.aksam.recipeId);
+      actions.push(`Bugünün akşamına ${newRec.prepMin} dakikalık "${newRec.name}" tarifi eklendi ve alışveriş listesi güncellendi.`);
+    }
+
+    // 4. Evde malzeme var -> Kiler güncelle
+    const foundItems = [];
+    for (const [id, item] of Object.entries(window.MARKET_ITEMS)) {
+      const keywords = item.query.toLowerCase().split(" ").filter((w) => w.length >= 4);
+      const primaryWord = item.name.toLowerCase().split(" ")[0];
+      if ((text.includes("evde") || text.includes("kiler") || text.includes("dolapta") || text.includes("var")) &&
+          (text.includes(primaryWord) || keywords.some((k) => text.includes(k)))) {
+        if (!nextState.pantryIds.includes(id)) {
+          nextState.pantryIds.push(id);
+          foundItems.push(item.name);
+        }
+      }
+    }
+    if (foundItems.length > 0) {
+      nextState.market = computeMarketList(nextState.planDays, nextState.profile, nextState.pantryIds, nextState.customPrices);
+      nextState.logs.unshift(
+        createLog("marketci", "geri", `Ev kilerine eklendi: ${foundItems.join(", ")}. Market tutarı ${nextState.market.totalActive} TL'ye düştü.`)
+      );
+      actions.push(`Ev kilerine ${foundItems.join(", ")} eklendi ve alışveriş faturasından düşüldü (Yeni toplam: ${nextState.market.totalActive} TL).`);
+    }
+
+    // 5. Diyet veya alerji değişikliği
+    let profileChanged = false;
+    if (text.includes("vejetaryen")) {
+      nextState.profile.dietType = "vejetaryen";
+      profileChanged = true;
+    } else if (text.includes("düşük karb") || text.includes("dusuk karb") || text.includes("keto")) {
+      nextState.profile.dietType = "dusuk-karb";
+      profileChanged = true;
+    } else if (text.includes("kas")) {
+      nextState.profile.dietType = "kas-yapma";
+      profileChanged = true;
+    }
+    if (text.includes("süt alerji") || text.includes("laktoz") || text.includes("süt istemiyorum")) {
+      if (!nextState.profile.allergens.includes("sut")) nextState.profile.allergens.push("sut");
+      profileChanged = true;
+    }
+    if (text.includes("balık sevmiyorum") || text.includes("balik sevmiyorum") || text.includes("balık istem")) {
+      if (!nextState.profile.allergens.includes("balik")) nextState.profile.allergens.push("balik");
+      profileChanged = true;
+    }
+    if (profileChanged) {
+      const rebuilt = generateFullPlan(nextState.profile, nextState.pantryIds, nextState.customPrices, nextState.logs);
+      nextState.planDays = rebuilt.planDays;
+      nextState.market = rebuilt.market;
+      nextState.logs = rebuilt.logs;
+      actions.push("Diyet ve alerji tercihlerin güncellendi; öğünler, tarifler ve alışveriş listesi yenilendi.");
+    }
+
+    if (actions.length === 0) {
+      nextState.logs.unshift(
+        createLog("yonetici", "bilgi", `Mesaj alındı: "${rawText}". Örnek hızlı komutlar: bütçe belirleme, dışarıda yeme, yorgun gün veya evdeki malzemeyi söyleme.`)
+      );
+      return {
+        nextState,
+        reply:
+          "İsteğini tam anlayamadım. Örneğin şunları yazabilirsin:\n• \"Bütçemi 1200 TL yap\"\n• \"Bugün akşam dışarıda yiyeceğim\"\n• \"Bugün çok yorgunum 5 dakikalık yemek ver\"\n• \"Evde tavuk, kabak ve yoğurt var\"\n• \"Balık sevmiyorum, planı güncelle\""
+      };
+    }
+
+    return {
+      nextState,
+      reply: actions.join("\n")
+    };
+  }
+
+  return {
+    getRecipeById,
+    getItemPrice,
+    computeMarketList,
+    generateFullPlan,
+    handleEatenOut,
+    handleTiredQuickSwap,
+    handleCycleMeal,
+    parseNaturalCommand,
+    createLog
+  };
+})();
+
+</script>
+  <script>
+// Sofra - Sade Diyet, Tarif ve Alışveriş Arayüzü (4 Ajan Arka Planda Çalışır)
+
+(function () {
+  const STORAGE_KEY = "sofra_ai_tr_v1";
+
+  const DEFAULT_PROFILE = {
+    dietType: "kilo-verme",
+    days: 5,
+    targetKcal: 1700,
+    budgetTl: 1350,
+    marketBand: "eco",
+    maxPrepMin: 25,
+    allergens: []
+  };
+
+  const VIEW_HEADERS = {
+    diyet: {
+      eyebrow: "Sofra · Diyet",
+      title: "Haftalık diyet ve öğün planın.",
+      sub: "Öğünler, tarifler ve market bütçesi tek yerden birbiriyle uyumlu ilerler."
+    },
+    tarif: {
+      eyebrow: "Sofra · Tarif",
+      title: "Pratik Türk mutfağı fit tarifler.",
+      sub: "Adım adım zamanlayıcı, kısa anlatım ve video bağlantılarıyla mutfakta zaman kazan."
+    },
+    alisveris: {
+      eyebrow: "Sofra · Alışveriş",
+      title: "Haftalık market ve kiler listen.",
+      sub: "Evdekiler otomatik düşülür; ortak malzemelerle hem bütçen korunur hem israf azalır."
+    }
+  };
+
+  let state = loadState();
+  let activeTab = "diyet";
+  let shopSubTab = "liste"; // "liste" | "kiler"
+  let selectedDay = 0;
+  let recipeFilter = "plan";
+  let activeTimer = null;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.profile && parsed.planDays && parsed.planDays.length > 0) {
+          parsed.market = window.SofraEngine.computeMarketList(
+            parsed.planDays,
+            parsed.profile,
+            parsed.pantryIds || [],
+            parsed.customPrices || {}
+          );
+          return parsed;
+        }
+      }
+    } catch (err) {
+      console.warn("Kayıtlı durum okunamadı:", err);
+    }
+
+    const profile = { ...DEFAULT_PROFILE };
+    const pantryIds = [...window.DEFAULT_PANTRY];
+    const customPrices = {};
+    const built = window.SofraEngine.generateFullPlan(profile, pantryIds, customPrices, []);
+
+    return {
+      profile,
+      pantryIds,
+      customPrices,
+      checkedItems: [],
+      aiSettings: { provider: "none", apiKey: "" },
+      planDays: built.planDays,
+      market: built.market,
+      logs: built.logs
+    };
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (err) {
+      console.warn("localStorage kayıt hatası:", err);
+    }
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.remove("hidden");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.add("hidden"), 2800);
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function formatNum(n) {
+    return Number(n || 0).toLocaleString("tr-TR");
+  }
+
+  function hydrateStaticIcons() {
+    document.getElementById("brand-emblem").innerHTML = window.icon("leaf", "ic");
+    document.getElementById("btn-toggle-sidebar").innerHTML = window.icon("panelLeft", "ic");
+    document.getElementById("command-submit").innerHTML = window.icon("arrowUp", "ic");
+    document.getElementById("close-recipe-modal").innerHTML = window.icon("x", "ic");
+    document.getElementById("close-settings-modal").innerHTML = window.icon("x", "ic");
+
+    document.querySelectorAll("[data-icon]").forEach((el) => {
+      el.innerHTML = window.icon(el.dataset.icon, "ic ic-sm");
+    });
+  }
+
+  function positionSegmentedThumb(containerId, thumbId) {
+    const container = document.getElementById(containerId);
+    const thumb = document.getElementById(thumbId);
+    if (!container || !thumb) return;
+    const activeBtn = container.querySelector(".seg-btn.active");
+    if (!activeBtn) return;
+    thumb.style.width = `${activeBtn.offsetWidth}px`;
+    thumb.style.transform = `translateX(${activeBtn.offsetLeft}px)`;
+  }
+
+  function switchTab(tabId, subTab) {
+    activeTab = tabId;
+    document.querySelectorAll(".nav-item[data-tab], .dock-btn[data-tab]").forEach((b) => {
+      b.classList.toggle("active", b.dataset.tab === tabId);
+    });
+    document.querySelectorAll(".view-panel").forEach((p) => {
+      p.classList.toggle("active", p.id === `panel-${tabId}`);
+    });
+
+    const meta = VIEW_HEADERS[tabId] || VIEW_HEADERS.diyet;
+    document.getElementById("header-eyebrow").textContent = meta.eyebrow;
+    document.getElementById("header-title").textContent = meta.title;
+    document.getElementById("header-sub").textContent = meta.sub;
+
+    if (tabId === "alisveris" && subTab) {
+      switchShopSubTab(subTab);
+    }
+
+    requestAnimationFrame(() => {
+      if (tabId === "diyet") positionSegmentedThumb("day-selector", "day-selector-thumb");
+      if (tabId === "tarif") positionSegmentedThumb("recipe-filter-seg", "recipe-filter-thumb");
+      if (tabId === "alisveris") positionSegmentedThumb("shop-subtab-seg", "shop-subtab-thumb");
+    });
+  }
+
+  function switchShopSubTab(sub) {
+    shopSubTab = sub;
+    document.querySelectorAll("#shop-subtab-seg .seg-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.shopSubtab === sub);
+    });
+    document.getElementById("shop-view-liste").classList.toggle("hidden", sub !== "liste");
+    document.getElementById("shop-view-kiler").classList.toggle("hidden", sub !== "kiler");
+    document.getElementById("market-toolbar").classList.toggle("hidden", sub !== "liste");
+    document.getElementById("pantry-toolbar").classList.toggle("hidden", sub !== "kiler");
+    requestAnimationFrame(() => positionSegmentedThumb("shop-subtab-seg", "shop-subtab-thumb"));
+  }
+
+  // ==================== RENDERERS ====================
+  function renderSidebarCounts() {
+    const toBuyCount = state.market.items.filter((i) => !i.inPantry).length;
+    document.getElementById("count-days").textContent = `${state.planDays.length}g`;
+    document.getElementById("count-recipes").textContent = `${window.RECIPES.length}`;
+    document.getElementById("count-market").textContent = `${toBuyCount}`;
+    document.getElementById("count-pantry-inline").textContent = `${state.pantryIds.length}`;
+  }
+
+  function renderBentoSummary() {
+    const avgKcal = Math.round(
+      state.planDays.reduce((acc, day) => {
+        const daySum = ["kahvalti", "ogle", "aksam", "ara"].reduce((s, slot) => {
+          const e = day.meals[slot];
+          if (!e || e.eatenOut) return s;
+          const r = window.SofraEngine.getRecipeById(e.recipeId);
+          return s + (r ? r.kcal : 0);
+        }, 0);
+        return acc + daySum;
+      }, 0) / (state.planDays.length || 1)
+    );
+
+    const avgProtein = Math.round(
+      state.planDays.reduce((acc, day) => {
+        const daySum = ["kahvalti", "ogle", "aksam", "ara"].reduce((s, slot) => {
+          const e = day.meals[slot];
+          if (!e || e.eatenOut) return s;
+          const r = window.SofraEngine.getRecipeById(e.recipeId);
+          return s + (r ? r.protein : 0);
+        }, 0);
+        return acc + daySum;
+      }, 0) / (state.planDays.length || 1)
+    );
+
+    const m = state.market;
+    const overBudget = m.totalActive > state.profile.budgetTl;
+    const budgetPct = Math.min(100, Math.round((m.totalActive / (state.profile.budgetTl || 1)) * 100));
+    const bandLabel = state.profile.marketBand === "eco" ? "BİM / A101 / ŞOK" : "Migros / Carrefour";
+
+    document.getElementById("bento-hero-card").innerHTML = `
+      <div class="card-pad">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Haftalık Bütçe ve Günlük Kalori</h2>
+            <p class="card-subtitle">${state.planDays.length} günlük plan · ${bandLabel} fiyat bandı</p>
+          </div>
+          <span class="tag ${overBudget ? "tag-terracotta" : "tag-botanical"}">
+            ${overBudget ? `+${formatNum(m.totalActive - state.profile.budgetTl)} ₺ aşım` : `Bütçe içinde`}
+          </span>
+        </div>
+
+        <div class="hero-metrics-row">
+          <div>
+            <div class="card-subtitle" style="margin-bottom:4px">Tahmini Alışveriş Tutarı</div>
+            <div class="big-metric">${formatNum(m.totalActive)}<span class="metric-unit">₺</span></div>
+            <div class="metric-meta">Bütçe: ${formatNum(state.profile.budgetTl)} ₺ · ${overBudget ? `${formatNum(m.totalActive - state.profile.budgetTl)} ₺ üstünde` : `${formatNum(state.profile.budgetTl - m.totalActive)} ₺ boşluk`}</div>
+            <div class="thin-bar-track">
+              <div class="thin-bar-fill ${overBudget ? "over" : ""}" style="width:${budgetPct}%"></div>
+            </div>
+          </div>
+
+          <div style="border-left:1px solid var(--divider);padding-left:18px">
+            <div class="card-subtitle" style="margin-bottom:4px">Günlük Ortalama Enerji</div>
+            <div class="big-metric">${formatNum(avgKcal)}<span class="metric-unit">kcal</span></div>
+            <div class="metric-meta">Hedef: ${formatNum(state.profile.targetKcal)} kcal · Ortalama ${avgProtein}g protein</div>
+            <div class="mini-split">
+              <div class="mini-kv">
+                <span>Ekonomik Band</span>
+                <strong>${formatNum(m.totalEco)} ₺</strong>
+              </div>
+              <div class="mini-kv">
+                <span>Standart Band</span>
+                <strong>${formatNum(m.totalStd)} ₺</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="card-footer-link" data-jump-tab="alisveris" data-jump-sub="liste">
+        <span>Alışveriş listesini ve canlı fiyatları aç</span>
+        ${window.icon("arrowRight", "ic ic-sm")}
+      </button>
+    `;
+
+    const r = 27;
+    const circ = 2 * Math.PI * r;
+    const dashOffset = circ * (1 - m.zeroWasteScore / 100);
+
+    document.getElementById("bento-waste-card").innerHTML = `
+      <div class="card-pad">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Kiler ve Sıfır İsraf</h2>
+            <p class="card-subtitle">Ortak malzeme verimi</p>
+          </div>
+          <span class="tag tag-amber">Aktif</span>
+        </div>
+
+        <div class="waste-visual">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 64 64">
+              <circle cx="32" cy="32" r="${r}" fill="none" stroke="#EDEAE2" stroke-width="5" />
+              <circle cx="32" cy="32" r="${r}" fill="none" stroke="#2F5E4E" stroke-width="5"
+                stroke-linecap="round" stroke-dasharray="${circ}" stroke-dashoffset="${dashOffset}" />
+            </svg>
+            <div class="ring-label">%${m.zeroWasteScore}</div>
+          </div>
+          <div>
+            <div style="font-size:20px;font-weight:700" class="tabular">${formatNum(m.pantrySavedTl)} ₺</div>
+            <div class="card-subtitle">Evdekilerden tasarruf</div>
+          </div>
+        </div>
+
+        <div class="mini-split">
+          <div class="mini-kv">
+            <span>Ortak Ürün</span>
+            <strong>${m.sharedItemsCount} kalem</strong>
+          </div>
+          <div class="mini-kv">
+            <span>Ev Kileri</span>
+            <strong>${state.pantryIds.length} ürün</strong>
+          </div>
+        </div>
+      </div>
+      <button type="button" class="card-footer-link" data-jump-tab="alisveris" data-jump-sub="kiler">
+        <span>Ev kilerini düzenle</span>
+        ${window.icon("arrowRight", "ic ic-sm")}
+      </button>
+    `;
+  }
+
+  function renderProfileForm() {
+    document.getElementById("inp-diet").value = state.profile.dietType;
+    document.getElementById("inp-days").value = String(state.profile.days);
+    document.getElementById("inp-kcal").value = state.profile.targetKcal;
+    document.getElementById("inp-budget").value = state.profile.budgetTl;
+    document.getElementById("inp-band").value = state.profile.marketBand;
+    document.getElementById("inp-prep").value = String(state.profile.maxPrepMin);
+
+    document.querySelectorAll("#allergen-pills input").forEach((chk) => {
+      chk.checked = (state.profile.allergens || []).includes(chk.value);
+    });
+  }
+
+  function renderDietPool() {
+    if (selectedDay >= state.planDays.length) selectedDay = 0;
+
+    const selector = document.getElementById("day-selector");
+    selector.innerHTML =
+      `<span class="segmented-thumb" id="day-selector-thumb"></span>` +
+      state.planDays
+        .map(
+          (d, idx) =>
+            `<button class="seg-btn ${idx === selectedDay ? "active" : ""}" data-day-idx="${idx}">${d.label}</button>`
+        )
+        .join("");
+
+    const day = state.planDays[selectedDay];
+    let kcal = 0, protein = 0, carb = 0, fat = 0;
+
+    const cardsHtml = ["kahvalti", "ogle", "aksam", "ara"]
+      .map((slot) => {
+        const entry = day.meals[slot];
+        const r = window.SofraEngine.getRecipeById(entry.recipeId);
+        if (!r) return "";
+
+        if (!entry.eatenOut) {
+          kcal += r.kcal;
+          protein += r.protein;
+          carb += r.carb;
+          fat += r.fat;
+        }
+
+        const statusTag = entry.eatenOut
+          ? `<span class="tag tag-amber">Dışarıda Yendi · Listeden Düşüldü</span>`
+          : entry.swappedReason
+          ? `<span class="tag tag-terracotta">${escapeHtml(entry.swappedReason)}</span>`
+          : `<span class="tag tag-botanical">${window.icon("clock", "ic ic-sm")} ${r.prepMin} dk</span>`;
+
+        return `
+          <article class="editorial-card ${entry.eatenOut ? "is-out" : ""}">
+            <div class="card-eyebrow-row">
+              <span class="slot-kicker">${window.MEAL_LABELS[slot]}</span>
+              ${statusTag}
+            </div>
+            <h3 class="recipe-serif-title">${escapeHtml(r.name)}</h3>
+            <div class="macro-inline">
+              <span><strong>${r.kcal}</strong> kcal</span>
+              <span><strong>${r.protein}g</strong> protein</span>
+              <span><strong>${r.carb}g</strong> karb</span>
+              <span><strong>${r.fat}g</strong> yağ</span>
+            </div>
+            <div class="card-action-bar">
+              <div class="action-left-group">
+                <button class="btn btn-outline btn-sm" data-action="eaten-out" data-day="${selectedDay}" data-slot="${slot}">
+                  ${window.icon("utensils", "ic ic-sm")}
+                  ${entry.eatenOut ? "Eve Geri Al" : "Dışarıda Yedim"}
+                </button>
+                <button class="btn btn-botanical btn-sm" data-action="tired" data-day="${selectedDay}" data-slot="${slot}">
+                  ${window.icon("zap", "ic ic-sm")}
+                  5 dk Pratik
+                </button>
+                <button class="btn btn-ghost btn-sm" data-action="cycle" data-day="${selectedDay}" data-slot="${slot}">
+                  ${window.icon("refresh", "ic ic-sm")}
+                  Değiştir
+                </button>
+              </div>
+              <button class="btn btn-dark btn-sm btn-pill" data-action="open-recipe" data-recipe="${r.id}">
+                Tarifi Aç
+              </button>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+
+    document.getElementById("day-macro-bar").innerHTML = `
+      <div class="macro-strip-item"><span>Seçili Gün</span><strong>${day.label}</strong></div>
+      <div class="macro-strip-item"><span>Enerji</span><strong>${formatNum(kcal)} / ${formatNum(state.profile.targetKcal)} kcal</strong></div>
+      <div class="macro-strip-item"><span>Protein</span><strong>${protein}g</strong></div>
+      <div class="macro-strip-item"><span>Karbonhidrat</span><strong>${carb}g</strong></div>
+      <div class="macro-strip-item"><span>Yağ</span><strong>${fat}g</strong></div>
+    `;
+    document.getElementById("day-meals-grid").innerHTML = cardsHtml;
+
+    requestAnimationFrame(() => positionSegmentedThumb("day-selector", "day-selector-thumb"));
+  }
+
+  function renderChefRecipes() {
+    const planIds = new Set();
+    state.planDays.forEach((d) => {
+      ["kahvalti", "ogle", "aksam", "ara"].forEach((s) => {
+        if (d.meals[s] && !d.meals[s].eatenOut) planIds.add(d.meals[s].recipeId);
+      });
+    });
+
+    let list = window.RECIPES;
+    if (recipeFilter === "plan") {
+      list = window.RECIPES.filter((r) => planIds.has(r.id));
+    } else if (recipeFilter === "quick") {
+      list = window.RECIPES.filter((r) => r.isQuick);
+    }
+
+    const grid = document.getElementById("chef-recipes-grid");
+    grid.innerHTML = list
+      .map((r) => {
+        const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(r.youtubeQuery)}`;
+        const tierLabel = r.tier === "ekonomik" ? "Ekonomik" : r.tier === "dengeli" ? "Dengeli" : "Özel";
+        const tierClass = r.tier === "ekonomik" ? "tag-botanical" : r.tier === "dengeli" ? "tag-slate" : "tag-amber";
+
+        return `
+          <article class="editorial-card">
+            <div class="card-eyebrow-row">
+              <span class="slot-kicker">${window.MEAL_LABELS[r.mealType]} · ${r.prepMin} dk</span>
+              <span class="tag ${tierClass}">${tierLabel}</span>
+            </div>
+            <h3 class="recipe-serif-title">${escapeHtml(r.name)}</h3>
+            <div class="macro-inline">
+              <span><strong>${r.kcal}</strong> kcal</span>
+              <span><strong>${r.protein}g</strong> prot</span>
+              <span>${r.ingredients.length} malzeme</span>
+            </div>
+            <div class="video-callout">
+              <strong>Kısa Anlatım</strong>
+              ${escapeHtml(r.videoHook)}
+            </div>
+            <div class="card-action-bar">
+              <a class="btn btn-outline btn-sm" href="${ytUrl}" target="_blank" rel="noopener">
+                ${window.icon("play", "ic ic-sm")} Video İzle
+              </a>
+              <button class="btn btn-dark btn-sm btn-pill" data-action="open-recipe" data-recipe="${r.id}">
+                Tarifi Aç
+              </button>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+
+    requestAnimationFrame(() => positionSegmentedThumb("recipe-filter-seg", "recipe-filter-thumb"));
+  }
+
+  function renderMarket() {
+    const m = state.market;
+    const pct = Math.min(100, Math.round((m.totalActive / (state.profile.budgetTl || 1)) * 100));
+    const over = m.totalActive > state.profile.budgetTl;
+
+    document.getElementById("budget-overview").innerHTML = `
+      <div class="budget-banner-top">
+        <div>
+          <div class="card-subtitle">Tahmini Sepet Toplamı</div>
+          <div style="display:flex;align-items:baseline;gap:8px">
+            <span class="big-metric">${formatNum(m.totalActive)}<span class="metric-unit">₺</span></span>
+            <span class="card-subtitle">/ ${formatNum(state.profile.budgetTl)} ₺ bütçe</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <span class="tag tag-neutral tabular">BİM / A101 / ŞOK: ${formatNum(m.totalEco)} ₺</span>
+          <span class="tag tag-neutral tabular">Migros / Carrefour: ${formatNum(m.totalStd)} ₺</span>
+          ${
+            over
+              ? `<button class="btn btn-dark btn-sm btn-pill" id="btn-force-eco-swap">Ekonomik Alternatiflere Geç</button>`
+              : `<span class="tag tag-botanical tabular">${formatNum(state.profile.budgetTl - m.totalActive)} ₺ bütçe boşluğu</span>`
+          }
+        </div>
+      </div>
+      <div class="thin-bar-track"><div class="thin-bar-fill ${over ? "over" : ""}" style="width:${pct}%"></div></div>
+    `;
+
+    const forceSwapBtn = document.getElementById("btn-force-eco-swap");
+    if (forceSwapBtn) {
+      forceSwapBtn.addEventListener("click", () => {
+        const rebuilt = window.SofraEngine.generateFullPlan(
+          state.profile,
+          state.pantryIds,
+          state.customPrices,
+          state.logs
+        );
+        state.planDays = rebuilt.planDays;
+        state.market = rebuilt.market;
+        state.logs = rebuilt.logs;
+        saveState();
+        renderAll();
+        showToast("Sepet bütçene uygun ekonomik alternatiflerle güncellendi.");
+      });
+    }
+
+    const container = document.getElementById("market-aisles-container");
+    const checkedSet = new Set(state.checkedItems || []);
+
+    const aislesHtml = window.MARKET_AISLES.map((aisle) => {
+      const aisleItems = m.items.filter((it) => it.aisle === aisle.id);
+      if (!aisleItems.length) return "";
+      const aisleTotal = aisleItems.reduce((s, it) => s + (it.inPantry ? 0 : it.totalPrice), 0);
+
+      const rows = aisleItems
+        .map((it) => {
+          const links = window.getMarketLinks(it.query);
+          const isChecked = checkedSet.has(it.itemId);
+
+          return `
+            <li class="tx-row ${isChecked ? "is-checked" : ""}">
+              <label class="custom-check" aria-label="${escapeHtml(it.name)}">
+                <input type="checkbox" data-check-item="${it.itemId}" ${isChecked ? "checked" : ""} />
+                <span class="check-box">${isChecked ? window.icon("check", "ic ic-sm") : ""}</span>
+              </label>
+
+              <div class="tx-main">
+                <div class="tx-name-row">
+                  <span class="tx-name">${escapeHtml(it.name)}</span>
+                  ${it.inPantry ? `<span class="tag tag-botanical">Evde Var · 0 ₺</span>` : ""}
+                  ${it.isShared ? `<span class="tag tag-slate">${it.usedInRecipes.length} tarifte ortak</span>` : ""}
+                </div>
+                <div class="tx-sub tabular">
+                  ${it.neededAmount} ${it.unit} gerekir · ${it.packsNeeded} × ${it.packLabel} · ${escapeHtml(it.usedInRecipes.slice(0, 3).join(", "))}
+                </div>
+                <div class="store-links">
+                  <a class="store-link" href="${links.marketFiyati}" target="_blank" rel="noopener">MarketFiyati ${window.icon("external", "ic ic-sm")}</a>
+                  <a class="store-link" href="${links.migros}" target="_blank" rel="noopener">Migros</a>
+                  <a class="store-link" href="${links.a101}" target="_blank" rel="noopener">A101</a>
+                  <a class="store-link" href="${links.sok}" target="_blank" rel="noopener">ŞOK</a>
+                </div>
+              </div>
+
+              <button class="btn btn-outline btn-sm" data-toggle-pantry="${it.itemId}">
+                ${it.inPantry ? "Listeye Al" : "Evde Var"}
+              </button>
+
+              <div class="price-cell">
+                <input
+                  type="number"
+                  class="price-input"
+                  data-price-item="${it.itemId}"
+                  value="${it.unitPrice}"
+                  min="1"
+                  max="5000"
+                  title="Birim fiyatı düzenle"
+                />
+                <span class="card-subtitle">₺</span>
+              </div>
+            </li>
+          `;
+        })
+        .join("");
+
+      return `
+        <div class="aisle-section">
+          <div class="aisle-head">
+            <span style="display:inline-flex;align-items:center;gap:7px">
+              ${window.icon(aisle.icon, "ic ic-sm")}
+              ${aisle.name} · ${aisleItems.length} ürün
+            </span>
+            <span class="tabular" style="color:var(--ink)">${formatNum(aisleTotal)} ₺</span>
+          </div>
+          <ul class="tx-list">${rows}</ul>
+        </div>
+      `;
+    }).join("");
+
+    container.innerHTML = aislesHtml || `<p class="card-subtitle">Alışveriş listesi boş.</p>`;
+  }
+
+  function renderPantry() {
+    const pantrySet = new Set(state.pantryIds || []);
+    const grid = document.getElementById("pantry-grid");
+
+    grid.innerHTML = Object.values(window.MARKET_ITEMS)
+      .map((item) => {
+        const active = pantrySet.has(item.id);
+        return `
+          <div class="pantry-tile ${active ? "active" : ""}" data-pantry-card="${item.id}">
+            <div>
+              <div style="font-weight:600;font-size:13px">${escapeHtml(item.name)}</div>
+              <div class="card-subtitle tabular">${item.packLabel} · ${item.priceEco} ₺</div>
+            </div>
+            <span class="pantry-indicator">
+              ${active ? window.icon("check", "ic ic-sm") : window.icon("plus", "ic ic-sm")}
+            </span>
+          </div>
+        `;
+      })
+      .join("");
+  }
+
+  function openRecipeModal(recipeId) {
+    const r = window.SofraEngine.getRecipeById(recipeId);
+    if (!r) return;
+
+    stopTimer();
+    const ytUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(r.youtubeQuery)}`;
+    const ingHtml = r.ingredients
+      .map((ing) => {
+        const meta = window.MARKET_ITEMS[ing.itemId];
+        const inPantry = state.pantryIds.includes(ing.itemId);
+        return `<li style="margin-bottom:4px"><strong>${ing.amount} ${meta?.unit || ""}</strong> ${escapeHtml(meta?.name || ing.itemId)} ${inPantry ? `<span class="tag tag-botanical">Evde Var</span>` : ""}</li>`;
+      })
+      .join("");
+
+    const stepsHtml = r.steps
+      .map(
+        (st, idx) => `
+          <div class="step-row">
+            <div><strong>Adım ${idx + 1}.</strong> ${escapeHtml(st.text)}</div>
+            <button class="btn btn-outline btn-sm" data-timer-sec="${st.seconds}">
+              ${window.icon("clock", "ic ic-sm")} ${Math.ceil(st.seconds / 60)} dk
+            </button>
+          </div>
+        `
+      )
+      .join("");
+
+    const scriptHtml = r.videoScript.map((line) => `<li>${escapeHtml(line)}</li>`).join("");
+
+    document.getElementById("recipe-modal-body").innerHTML = `
+      <span class="tag tag-botanical">${window.MEAL_LABELS[r.mealType]} · ${r.prepMin} dk</span>
+      <h2 class="recipe-serif-title" style="font-size:30px;margin:10px 0 8px">${escapeHtml(r.name)}</h2>
+      <div class="macro-inline" style="margin-bottom:18px">
+        <span><strong>${r.kcal}</strong> kcal</span>
+        <span><strong>${r.protein}g</strong> protein</span>
+        <span><strong>${r.carb}g</strong> karb</span>
+        <span><strong>${r.fat}g</strong> yağ</span>
+      </div>
+
+      <h3 class="card-title" style="margin-bottom:8px">Malzemeler</h3>
+      <ul style="margin:0 0 18px;padding-left:18px;font-size:13.5px;color:var(--ink-secondary)">${ingHtml}</ul>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+        <h3 class="card-title">Adım Adım Pişirme</h3>
+        <span id="active-timer-display" class="tag tag-terracotta tabular hidden"></span>
+      </div>
+      ${stepsHtml}
+
+      <div class="video-callout" style="margin-top:16px;padding:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
+          <strong style="margin:0">Kısa Video Anlatım Rehberi</strong>
+          <a class="btn btn-dark btn-sm btn-pill" href="${ytUrl}" target="_blank" rel="noopener">
+            ${window.icon("play", "ic ic-sm")} YouTube'da İzle
+          </a>
+        </div>
+        <p style="font-style:italic;color:var(--ink);margin-bottom:6px">"${escapeHtml(r.videoHook)}"</p>
+        <ol class="script-ol">${scriptHtml}</ol>
+      </div>
+    `;
+
+    document.getElementById("recipe-modal").classList.remove("hidden");
+  }
+
+  function stopTimer() {
+    if (activeTimer) {
+      clearInterval(activeTimer);
+      activeTimer = null;
+    }
+  }
+
+  function startTimer(seconds) {
+    stopTimer();
+    let remaining = seconds;
+    const badge = document.getElementById("active-timer-display");
+    if (!badge) return;
+    badge.classList.remove("hidden");
+
+    const update = () => {
+      const m = Math.floor(remaining / 60);
+      const s = remaining % 60;
+      badge.textContent = `Kalan süre ${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    };
+    update();
+
+    activeTimer = setInterval(() => {
+      remaining -= 1;
+      if (remaining <= 0) {
+        stopTimer();
+        badge.textContent = "Süre doldu";
+        showToast("Pişirme adımının süresi doldu.");
+      } else {
+        update();
+      }
+    }, 1000);
+  }
+
+  function renderAll() {
+    renderSidebarCounts();
+    renderBentoSummary();
+    renderProfileForm();
+    renderDietPool();
+    renderChefRecipes();
+    renderMarket();
+    renderPantry();
+  }
+
+  // ==================== EVENTS ====================
+  function bindEvents() {
+    document.getElementById("btn-toggle-sidebar").addEventListener("click", () => {
+      document.getElementById("sidebar").classList.toggle("collapsed");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        switchTab("diyet");
+        document.getElementById("command-input").focus();
+      }
+    });
+
+    document.querySelectorAll(".nav-item[data-tab], .dock-btn[data-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("btn-quick-replan").addEventListener("click", () => {
+      const rebuilt = window.SofraEngine.generateFullPlan(
+        state.profile,
+        state.pantryIds,
+        state.customPrices,
+        state.logs
+      );
+      state.planDays = rebuilt.planDays;
+      state.market = rebuilt.market;
+      state.logs = rebuilt.logs;
+      saveState();
+      renderAll();
+      showToast("Diyet, tarif ve alışveriş listen yeniden dengelendi.");
+    });
+
+    document.getElementById("profile-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const allergens = Array.from(document.querySelectorAll("#allergen-pills input:checked")).map((c) => c.value);
+      state.profile = {
+        dietType: document.getElementById("inp-diet").value,
+        days: parseInt(document.getElementById("inp-days").value, 10) || 5,
+        targetKcal: parseInt(document.getElementById("inp-kcal").value, 10) || 1700,
+        budgetTl: parseInt(document.getElementById("inp-budget").value, 10) || 1350,
+        marketBand: document.getElementById("inp-band").value,
+        maxPrepMin: parseInt(document.getElementById("inp-prep").value, 10) || 25,
+        allergens
+      };
+
+      const rebuilt = window.SofraEngine.generateFullPlan(
+        state.profile,
+        state.pantryIds,
+        state.customPrices,
+        state.logs
+      );
+      state.planDays = rebuilt.planDays;
+      state.market = rebuilt.market;
+      state.logs = rebuilt.logs;
+      selectedDay = 0;
+      saveState();
+      renderAll();
+      showToast("Tercihlerin kaydedildi, planın güncellendi.");
+    });
+
+    document.getElementById("quick-chips").addEventListener("click", (e) => {
+      const chip = e.target.closest(".suggest-chip");
+      if (!chip) return;
+      document.getElementById("command-input").value = chip.dataset.cmd;
+      document.getElementById("command-form").requestSubmit();
+    });
+
+    document.getElementById("command-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("command-input");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const replyBox = document.getElementById("manager-reply");
+      const result = window.SofraEngine.parseNaturalCommand(state, text);
+      state = result.nextState;
+      saveState();
+      renderAll();
+
+      replyBox.textContent = result.reply;
+      replyBox.classList.remove("hidden");
+      input.value = "";
+
+      if (state.aiSettings?.provider !== "none" && state.aiSettings?.apiKey) {
+        replyBox.textContent += "\n\nÖneri hazırlanıyor...";
+        try {
+          const contextSummary = `Hedef: ${state.profile.dietType}, ${state.profile.days} gün, ${state.profile.targetKcal} kcal/gün, Bütçe: ${state.profile.budgetTl} TL, Sepet: ${state.market.totalActive} TL, Ev Kileri: ${state.pantryIds.join(", ")}`;
+          const aiText = await window.SofraLLM.askCoach({
+            provider: state.aiSettings.provider,
+            apiKey: state.aiSettings.apiKey,
+            userMessage: text,
+            contextSummary
+          });
+          if (aiText) {
+            replyBox.textContent = `${aiText}\n\nUygulanan Güncelleme:\n${result.reply}`;
+          }
+        } catch (err) {
+          replyBox.textContent = `${result.reply}\n\nBağlantı notu: ${err.message}`;
+        }
+      }
+    });
+
+    document.getElementById("day-selector").addEventListener("click", (e) => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      selectedDay = parseInt(btn.dataset.dayIdx, 10);
+      renderDietPool();
+    });
+
+    document.getElementById("recipe-filter-seg").addEventListener("click", (e) => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      recipeFilter = btn.dataset.recipeFilter;
+      document.querySelectorAll("#recipe-filter-seg .seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+      renderChefRecipes();
+    });
+
+    document.getElementById("shop-subtab-seg").addEventListener("click", (e) => {
+      const btn = e.target.closest(".seg-btn");
+      if (!btn) return;
+      switchShopSubTab(btn.dataset.shopSubtab);
+    });
+
+    document.body.addEventListener("click", (e) => {
+      const jump = e.target.closest("[data-jump-tab]");
+      if (jump) {
+        switchTab(jump.dataset.jumpTab, jump.dataset.jumpSub);
+        return;
+      }
+
+      const actionBtn = e.target.closest("[data-action]");
+      if (actionBtn) {
+        const action = actionBtn.dataset.action;
+        const dayIdx = parseInt(actionBtn.dataset.day, 10);
+        const slot = actionBtn.dataset.slot;
+
+        if (action === "eaten-out") {
+          state = window.SofraEngine.handleEatenOut(state, dayIdx, slot);
+          saveState();
+          renderAll();
+          showToast("Planın dengelendi ve alışveriş listesi güncellendi.");
+        } else if (action === "tired") {
+          state = window.SofraEngine.handleTiredQuickSwap(state, dayIdx, slot);
+          saveState();
+          renderAll();
+          showToast("5–10 dakikalık pratik tarife geçildi.");
+        } else if (action === "cycle") {
+          state = window.SofraEngine.handleCycleMeal(state, dayIdx, slot);
+          saveState();
+          renderAll();
+          showToast("Öğün ve alışveriş listesi güncellendi.");
+        } else if (action === "open-recipe") {
+          openRecipeModal(actionBtn.dataset.recipe);
+        }
+        return;
+      }
+
+      const closeTarget = e.target.closest("[data-close-modal]");
+      if (closeTarget) {
+        stopTimer();
+        document.getElementById(closeTarget.dataset.closeModal).classList.add("hidden");
+        return;
+      }
+
+      const timerBtn = e.target.closest("[data-timer-sec]");
+      if (timerBtn) {
+        startTimer(parseInt(timerBtn.dataset.timerSec, 10));
+        return;
+      }
+
+      const pantryToggle = e.target.closest("[data-toggle-pantry]");
+      if (pantryToggle) {
+        togglePantryItem(pantryToggle.dataset.togglePantry);
+        return;
+      }
+
+      const pantryCard = e.target.closest("[data-pantry-card]");
+      if (pantryCard) {
+        togglePantryItem(pantryCard.dataset.pantryCard);
+      }
+    });
+
+    document.getElementById("market-aisles-container").addEventListener("change", (e) => {
+      if (e.target.dataset.checkItem) {
+        const id = e.target.dataset.checkItem;
+        const set = new Set(state.checkedItems || []);
+        if (e.target.checked) set.add(id);
+        else set.delete(id);
+        state.checkedItems = Array.from(set);
+        saveState();
+        renderMarket();
+      }
+      if (e.target.dataset.priceItem) {
+        const id = e.target.dataset.priceItem;
+        const val = parseInt(e.target.value, 10);
+        if (val > 0) {
+          state.customPrices[id] = val;
+          state.market = window.SofraEngine.computeMarketList(
+            state.planDays,
+            state.profile,
+            state.pantryIds,
+            state.customPrices
+          );
+          saveState();
+          renderSidebarCounts();
+          renderBentoSummary();
+          renderMarket();
+          showToast("Fiyat güncellendi, toplam yeniden hesaplandı.");
+        }
+      }
+    });
+
+    document.getElementById("btn-copy-list").addEventListener("click", () => {
+      const toBuy = state.market.items.filter((i) => !i.inPantry);
+      const lines = [
+        `Sofra Alışveriş Listesi (${state.profile.days} Günlük · Tahmini ${state.market.totalActive} TL)`,
+        ""
+      ];
+      window.MARKET_AISLES.forEach((aisle) => {
+        const grp = toBuy.filter((i) => i.aisle === aisle.id);
+        if (!grp.length) return;
+        lines.push(`${aisle.name}:`);
+        grp.forEach((it) => {
+          lines.push(`- ${it.name}: ${it.packsNeeded}× ${it.packLabel} (~${it.totalPrice} TL)`);
+        });
+        lines.push("");
+      });
+      navigator.clipboard?.writeText(lines.join("\n")).then(
+        () => showToast("Alışveriş listesi panoya kopyalandı."),
+        () => showToast("Kopyalama desteklenmedi.")
+      );
+    });
+
+    document.getElementById("btn-reset-prices").addEventListener("click", () => {
+      state.customPrices = {};
+      state.market = window.SofraEngine.computeMarketList(
+        state.planDays,
+        state.profile,
+        state.pantryIds,
+        state.customPrices
+      );
+      saveState();
+      renderAll();
+      showToast("Tüm ürün fiyatları varsayılan banda döndürüldü.");
+    });
+
+    document.getElementById("btn-replan-pantry").addEventListener("click", () => {
+      const rebuilt = window.SofraEngine.generateFullPlan(
+        state.profile,
+        state.pantryIds,
+        state.customPrices,
+        state.logs
+      );
+      state.planDays = rebuilt.planDays;
+      state.market = rebuilt.market;
+      state.logs = rebuilt.logs;
+      saveState();
+      renderAll();
+      showToast("Plan evdeki kiler malzemelerini bitirecek şekilde güncellendi.");
+    });
+
+    const openSettings = () => {
+      document.getElementById("inp-ai-provider").value = state.aiSettings?.provider || "none";
+      document.getElementById("inp-ai-key").value = state.aiSettings?.apiKey || "";
+      document.getElementById("settings-modal").classList.remove("hidden");
+    };
+    document.getElementById("btn-open-settings").addEventListener("click", openSettings);
+    document.getElementById("mobile-open-settings").addEventListener("click", openSettings);
+
+    document.getElementById("settings-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      state.aiSettings = {
+        provider: document.getElementById("inp-ai-provider").value,
+        apiKey: document.getElementById("inp-ai-key").value.trim()
+      };
+      saveState();
+      document.getElementById("settings-modal").classList.add("hidden");
+      showToast("Ayarlar kaydedildi.");
+    });
+
+    document.getElementById("btn-reset-app").addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY);
+      state = loadState();
+      selectedDay = 0;
+      saveState();
+      renderAll();
+      document.getElementById("settings-modal").classList.add("hidden");
+      showToast("Uygulama varsayılan ayarlara sıfırlandı.");
+    });
+
+    window.addEventListener("resize", () => {
+      if (activeTab === "diyet") positionSegmentedThumb("day-selector", "day-selector-thumb");
+      if (activeTab === "tarif") positionSegmentedThumb("recipe-filter-seg", "recipe-filter-thumb");
+      if (activeTab === "alisveris") positionSegmentedThumb("shop-subtab-seg", "shop-subtab-thumb");
+    });
+  }
+
+  function togglePantryItem(itemId) {
+    const idx = state.pantryIds.indexOf(itemId);
+    if (idx >= 0) {
+      state.pantryIds.splice(idx, 1);
+    } else {
+      state.pantryIds.push(itemId);
+    }
+    state.market = window.SofraEngine.computeMarketList(
+      state.planDays,
+      state.profile,
+      state.pantryIds,
+      state.customPrices
+    );
+    saveState();
+    renderAll();
+  }
+
+  hydrateStaticIcons();
+  bindEvents();
+  renderAll();
+})();
+
+</script>
+</body>
+</html>
