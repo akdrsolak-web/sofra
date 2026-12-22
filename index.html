@@ -1667,6 +1667,75 @@ button, input, select, textarea {
   list-style: none;
 }
 
+/* ==================== ACTIVE ROUTINE & WATER BAR ==================== */
+.routine-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+}
+
+.routine-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-xs);
+}
+
+.routine-pill.is-water {
+  border-color: rgba(47, 94, 78, 0.28);
+  background: var(--botanical-soft);
+  color: var(--botanical);
+}
+
+.routine-pill-btn {
+  border: none;
+  background: rgba(24, 24, 27, 0.08);
+  color: inherit;
+  border-radius: 999px;
+  padding: 2px 7px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 140ms ease;
+}
+.routine-pill-btn:hover {
+  background: rgba(24, 24, 27, 0.16);
+}
+
+.routine-remove {
+  border: none;
+  background: transparent;
+  color: var(--ink-muted);
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1;
+  padding: 0 2px;
+}
+.routine-remove:hover {
+  color: var(--terracotta);
+}
+
+.skipped-meal-card {
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+  padding: 18px;
+  background: var(--surface-subtle);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--ink-secondary);
+}
+
 /* ==================== MOBILE FLOATING DOCK (@ibelick) ==================== */
 .floating-dock {
   display: none;
@@ -1922,7 +1991,7 @@ button, input, select, textarea {
                 type="text"
                 id="command-input"
                 class="prompt-input"
-                placeholder="Ne değiştirmek istersin? Örn: Bütçem 1100 TL, akşam dışarıdayım, evde kabak var..."
+                placeholder="Düzenini, alışkanlığını veya isteğini yaz — örn. 16:8 aralıklı oruç, eşimle 2 kişilik, akşamlar hafif olsun, 3L su..."
                 autocomplete="off"
               />
               <span class="kbd-hint">⌘K</span>
@@ -1931,13 +2000,15 @@ button, input, select, textarea {
           </form>
 
           <div class="suggestion-strip" id="quick-chips">
-            <button type="button" class="suggest-chip" data-cmd="Bütçemi 1100 TL yap">Bütçem 1100 TL</button>
+            <button type="button" class="suggest-chip" data-cmd="16:8 aralıklı oruç yapıyorum">16:8 aralıklı oruç</button>
+            <button type="button" class="suggest-chip" data-cmd="Eşimle 2 kişilik yap">Eşimle 2 kişilik yap</button>
+            <button type="button" class="suggest-chip" data-cmd="Akşamlar hafif olsun, şekeri kes">Akşam hafif + şekersiz</button>
+            <button type="button" class="suggest-chip" data-cmd="Günde 3 litre su, haftada 3 gün spor yapıyorum">3L su + spor günleri</button>
             <button type="button" class="suggest-chip" data-cmd="Lor peyniri sevmiyorum">Lor peyniri sevmiyorum</button>
-            <button type="button" class="suggest-chip" data-cmd="Bugün akşam dışarıda yiyeceğim">Akşam dışarıdayım</button>
-            <button type="button" class="suggest-chip" data-cmd="Bugün çok yorgunum 5 dakikalık yemek ver">Bugün yorgunum (5 dk)</button>
-            <button type="button" class="suggest-chip" data-cmd="Evde tavuk, kabak ve yoğurt var">Evde tavuk ve kabak var</button>
+            <button type="button" class="suggest-chip" data-cmd="Bütçemi 1200 TL yap">Bütçem 1200 TL</button>
           </div>
 
+          <div id="active-routine-bar" class="routine-bar"></div>
           <div id="manager-reply" class="manager-response hidden"></div>
         </div>
 
@@ -2007,23 +2078,33 @@ button, input, select, textarea {
                   </select>
                 </div>
                 <div class="field">
-                  <label for="inp-kcal">Günlük Kalori Hedefi (kcal)</label>
-                  <input type="number" id="inp-kcal" min="1100" max="3500" step="50" />
+                  <label for="inp-servings">Kişi Sayısı</label>
+                  <select id="inp-servings">
+                    <option value="1">1 Kişilik</option>
+                    <option value="2">2 Kişilik (Eşimle)</option>
+                    <option value="3">3 Kişilik</option>
+                    <option value="4">4 Kişilik</option>
+                  </select>
                 </div>
               </div>
 
               <div class="form-grid-2">
                 <div class="field">
+                  <label for="inp-kcal">Günlük Kalori Hedefi (kcal)</label>
+                  <input type="number" id="inp-kcal" min="1100" max="3500" step="50" />
+                </div>
+                <div class="field">
                   <label for="inp-budget">Haftalık Bütçe (TL)</label>
                   <input type="number" id="inp-budget" min="400" max="15000" step="50" />
                 </div>
-                <div class="field">
-                  <label for="inp-band">Market Fiyat Bandı</label>
-                  <select id="inp-band">
-                    <option value="eco">BİM / A101 / ŞOK</option>
-                    <option value="std">Migros / Carrefour</option>
-                  </select>
-                </div>
+              </div>
+
+              <div class="field">
+                <label for="inp-band">Market Fiyat Bandı</label>
+                <select id="inp-band">
+                  <option value="eco">BİM / A101 / ŞOK</option>
+                  <option value="std">Migros / Carrefour</option>
+                </select>
               </div>
 
               <div class="field">
@@ -2217,6 +2298,7 @@ button, input, select, textarea {
   <div id="toast" class="toast hidden"></div>
 
   <script>
+// === js/icons.js ===
 // SofraAI - Minimal Lucide-style Inline SVG Icon Set (Zero Emoji)
 
 window.ICONS = {
@@ -2258,6 +2340,7 @@ window.icon = function (name, cls = "ic") {
 
 </script>
   <script>
+// === js/market-data.js ===
 // Sofra - Kapsamlı Türkiye Market & Ev İhtiyaçları Kataloğu (11 Kategori · 255+ Ürün)
 // Kadir'in Google Keep ev alışveriş listesi + Türkiye mutfak, baharat, temizlik ve ev ihtiyaçları.
 
@@ -2588,6 +2671,7 @@ window.getMarketLinks = function (query) {
 
 </script>
   <script>
+// === js/product-images.js ===
 // Sofra - 252 Ürün Gerçek Fotoğraf Haritası (Wikimedia Commons / Wikipedia Thumbnails)
 window.PRODUCT_IMAGES = {
   "domates": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Tomato_je.jpg/250px-Tomato_je.jpg?utm_source=en.wikipedia.org&utm_campaign=api&utm_content=thumbnail",
@@ -2846,6 +2930,7 @@ window.PRODUCT_IMAGES = {
 
 </script>
   <script>
+// === js/recipes-data.js ===
 // Sofra - 524 Gerçek Türk Mutfağı Fit Tarif Veri Tabanı
 // Tüm malzemeler 252 ürünlük Türkiye market kataloğuyla %100 uyumludur.
 
@@ -2879,22 +2964,44 @@ window.RECIPES = (function () {
 
 </script>
   <script>
-// SofraAI - Opsiyonel Gerçek AI Bağlayıcısı (Gemini / OpenAI)
-// API anahtarı yoksa yerel 4 ajanlı motor eksiksiz çalışır; anahtar girilirse gerçek LLM yanıtı eklenir.
+// === js/llm.js ===
+// Sofra - Arka Plan Yapay Zeka Diyet Motoru (Structured JSON Action Agent)
+// Gemini veya OpenAI API anahtarı girildiğinde her türlü serbest Türkçe alışkanlık, düzen ve özel isteği
+// doğrudan uygulanabilir yapılandırılmış plana çevirir. Anahtar yoksa yerel Diyet Motoru çalışır.
 
 window.SofraLLM = {
-  async askCoach({ provider, apiKey, userMessage, contextSummary }) {
-    if (!apiKey || !apiKey.trim()) {
+  async interpretDietRequest({ provider, apiKey, userMessage, contextSummary }) {
+    if (!apiKey || !apiKey.trim() || provider === "none") {
       return null;
     }
 
-    const systemPrompt =
-      "Sen SofraAI'nin Yönetici Ajanısın. Türkiye odaklı 4 ajanlı (Yönetici, Diyetisyen, Şef, Marketçi) " +
-      "iki yönlü bir beslenme, Türk mutfağı fit tarif ve bütçe dostu market ekibini yönetiyorsun. " +
-      "Kısa, net, somut ve sıcak Türkçe yanıt ver. En fazla 4 kısa madde halinde ilgili ajanların (Diyetisyen, Şef, Marketçi) " +
-      "ne önerdiğini yaz. Gerçekçi Türk mutfağı ve TL bütçe bilinciyle konuş.";
+    const systemPrompt = `Sen Sofra uygulamasının arka plan Diyet ve Yaşam Düzeni Motorusun.
+Kullanıcının serbest Türkçe mesajını analiz et ve YALNIZCA geçerli bir JSON nesnesi döndür (markdown/kod bloğu ekleme).
+Mevcut alanlar (yalnızca mesajda değişmesi gerekenleri doldur, diğerlerini null bırak):
+{
+  "summary": "Kullanıcıya gösterilecek 1-2 cümlelik sade Türkçe özet (ajan kelimesi kullanma)",
+  "dietType": "dengeli" | "kilo-verme" | "kas-yapma" | "dusuk-karb" | "vejetaryen" | null,
+  "days": 3 | 5 | 7 | null,
+  "targetKcal": number | null,
+  "budgetTl": number | null,
+  "servings": 1 | 2 | 3 | 4 | null,
+  "maxPrepMin": 10 | 20 | 25 | 30 | null,
+  "eatingWindow": "12:00 – 20:00" | "08:00 – 19:00" | string | null,
+  "skipMeals": ["kahvalti" | "ogle" | "aksam" | "ara"] | null,
+  "dinnerLightOnly": boolean | null,
+  "quickLunch": boolean | null,
+  "noSugar": boolean | null,
+  "waterLiters": number | null,
+  "workoutDays": ["Pazartesi","Çarşamba","Cuma"] | null,
+  "addDislikedNames": ["lor peyniri", "brokoli"] | null,
+  "removeDislikedNames": string[] | null,
+  "addHabits": ["Kısa alışkanlık notu"] | null,
+  "customNote": "Kullanıcıya özel diyet/düzen tavsiyesi (isteğe bağlı, max 2 cümle)" | null
+}`;
 
-    const userPrompt = `Mevcut Plan Özeti:\n${contextSummary}\n\nKullanıcı Mesajı: ${userMessage}`;
+    const userPrompt = `Mevcut Profil ve Plan:\n${contextSummary}\n\nKullanıcı İsteği: ${userMessage}`;
+
+    let rawText = null;
 
     if (provider === "gemini") {
       const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey.trim())}`;
@@ -2904,18 +3011,20 @@ window.SofraLLM = {
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: systemPrompt }] },
           contents: [{ role: "user", parts: [{ text: userPrompt }] }],
-          generationConfig: { temperature: 0.6, maxOutputTokens: 450 }
+          generationConfig: {
+            temperature: 0.25,
+            maxOutputTokens: 600,
+            responseMimeType: "application/json"
+          }
         })
       });
       if (!res.ok) {
         const errText = await res.text();
-        throw new Error(`Gemini API hatası (${res.status}): ${errText.slice(0, 140)}`);
+        throw new Error(`Gemini bağlantı hatası (${res.status}): ${errText.slice(0, 120)}`);
       }
       const data = await res.json();
-      return data?.candidates?.[0]?.content?.parts?.[0]?.text || null;
-    }
-
-    if (provider === "openai") {
+      rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || null;
+    } else if (provider === "openai") {
       const res = await fetch("https://api.openai.com/v1/chat/completions", {
         method: "POST",
         headers: {
@@ -2924,8 +3033,9 @@ window.SofraLLM = {
         },
         body: JSON.stringify({
           model: "gpt-4o-mini",
-          temperature: 0.6,
-          max_tokens: 450,
+          temperature: 0.25,
+          max_tokens: 600,
+          response_format: { type: "json_object" },
           messages: [
             { role: "system", content: systemPrompt },
             { role: "user", content: userPrompt }
@@ -2934,18 +3044,25 @@ window.SofraLLM = {
       });
       if (!res.ok) {
         const errText = await res.text();
-        throw new Error(`OpenAI API hatası (${res.status}): ${errText.slice(0, 140)}`);
+        throw new Error(`OpenAI bağlantı hatası (${res.status}): ${errText.slice(0, 120)}`);
       }
       const data = await res.json();
-      return data?.choices?.[0]?.message?.content || null;
+      rawText = data?.choices?.[0]?.message?.content || null;
     }
 
-    return null;
+    if (!rawText) return null;
+    try {
+      const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+      return JSON.parse(cleaned);
+    } catch (e) {
+      return { summary: rawText };
+    }
   }
 };
 
 </script>
   <script>
+// === js/agents.js ===
 // SofraAI - 4 Ajanlı İki Yönlü Orkestrasyon Motoru
 // Yönetici (Orkestratör) <-> Diyetisyen <-> Şef <-> Marketçi
 
@@ -3004,32 +3121,48 @@ window.SofraEngine = (function () {
       .replace(/ç/g, "c");
   }
 
+  const SUGAR_ITEMS = new Set([
+    "bal", "pekmez", "recel", "seker", "kup_seker", "pudra_sekeri",
+    "bitter_cikolata", "hurma", "kuru_kayisi", "kuru_uzum", "kuru_incir",
+    "meyve_kurusu", "findik_kremasi", "kurabiye", "pasta", "gullac_yapragi",
+    "sekerli_leblebi", "kedidili", "pasta_tabani"
+  ]);
+
   function filterRecipes(mealType, profile, opts = {}) {
     const allergies = profile.allergens || [];
     const disliked = profile.dislikedItems || [];
-    const maxPrep = opts.forceQuick ? 10 : (profile.maxPrepMin || 30);
+    const maxPrep = opts.forceQuick
+      ? 10
+      : mealType === "ogle" && profile.quickLunch
+      ? 12
+      : (profile.maxPrepMin || 30);
     const diet = profile.dietType || "dengeli";
+    const noSugar = Boolean(profile.noSugar);
+    const dinnerLight = mealType === "aksam" && Boolean(profile.dinnerLightOnly);
 
     const hasForbidden = (r) =>
       allergies.some((a) => r.allergens.includes(a)) ||
-      disliked.some((itemId) => r.ingredients.some((ing) => ing.itemId === itemId));
+      disliked.some((itemId) => r.ingredients.some((ing) => ing.itemId === itemId)) ||
+      (noSugar && r.ingredients.some((ing) => SUGAR_ITEMS.has(ing.itemId)));
 
     let candidates = window.RECIPES.filter((r) => {
       if (r.mealType !== mealType) return false;
       if (r.prepMin > maxPrep) return false;
       if (opts.forceQuick && !r.isQuick) return false;
       if (opts.economicOnly && r.tier === "premium") return false;
+      if (dinnerLight && r.kcal > 380) return false;
       if (hasForbidden(r)) return false;
       if (diet !== "dengeli" && !r.dietTags.includes(diet)) return false;
       return true;
     });
 
-    // Kısıt çok dar gelirse süre veya diyet filtresini yumuşat ama alerji ve sevmediği malzemeyi ASLA bozma
+    // Kısıt çok dar gelirse süre/diyet/hafif filtresini yumuşat ama alerji, şekersiz ve sevmediği malzemeyi koru
     if (candidates.length === 0) {
       candidates = window.RECIPES.filter((r) => {
         if (r.mealType !== mealType) return false;
         if (hasForbidden(r)) return false;
         if (opts.forceQuick && r.prepMin > 12) return false;
+        if (dinnerLight && r.kcal > 410) return false;
         return true;
       });
     }
@@ -3042,20 +3175,21 @@ window.SofraEngine = (function () {
     return candidates;
   }
 
-  // Sıfır İsraf + Kiler uyumu + çeşitlilik puanlayıcısı
-  function scoreRecipe(recipe, usedIngredients, pantrySet, recentIds, preferEco) {
+  // Sıfır İsraf + Kiler uyumu + Spor günü protein bonusu + çeşitlilik puanlayıcısı
+  function scoreRecipe(recipe, usedIngredients, pantrySet, recentIds, preferEco, isWorkoutDay = false) {
     let score = 0;
-    // Ev kilerindeki malzemeleri kullanma bonusu
     for (const ing of recipe.ingredients) {
       if (pantrySet.has(ing.itemId)) score += 3;
-      if (usedIngredients.has(ing.itemId)) score += 4; // Ortak malzeme -> Sıfır İsraf!
+      if (usedIngredients.has(ing.itemId)) score += 4;
     }
-    // Ekonomik mod bonusu
     if (preferEco) {
       if (recipe.tier === "ekonomik") score += 6;
       if (recipe.tier === "premium") score -= 8;
     }
-    // Üst üste aynı yemeği önle (ama 2 gün sonra tekrar kullanabilir)
+    if (isWorkoutDay && (recipe.mealType === "ogle" || recipe.mealType === "aksam")) {
+      if (recipe.protein >= 32) score += 10;
+      else if (recipe.protein >= 25) score += 5;
+    }
     if (recentIds.includes(recipe.id)) score -= 7;
     return score;
   }
@@ -3066,17 +3200,19 @@ window.SofraEngine = (function () {
     const extras = Array.isArray(extraCart) ? extraCart : [];
     const totals = {}; // itemId -> { amount, recipeNames: Set, mealCount, extraQty, customMeta }
 
+    const servings = Math.max(1, parseInt(profile.servings, 10) || 1);
+
     for (const day of planDays) {
       for (const slot of ["kahvalti", "ogle", "aksam", "ara"]) {
         const entry = day.meals[slot];
-        if (!entry || entry.eatenOut) continue;
+        if (!entry || entry.eatenOut || entry.skipped) continue;
         const recipe = getRecipeById(entry.recipeId);
         if (!recipe) continue;
         for (const ing of recipe.ingredients) {
           if (!totals[ing.itemId]) {
             totals[ing.itemId] = { amount: 0, recipeNames: new Set(), mealCount: 0, extraQty: 0, customMeta: null };
           }
-          totals[ing.itemId].amount += ing.amount;
+          totals[ing.itemId].amount += ing.amount * servings;
           totals[ing.itemId].recipeNames.add(recipe.name);
           totals[ing.itemId].mealCount += 1;
         }
@@ -3192,14 +3328,23 @@ window.SofraEngine = (function () {
       )
     );
 
-    // 1. DİYETİSYEN + ŞEF: Günleri ve ortak malzemeli havuzu oluştur
+    const skipMeals = new Set(profile.skipMeals || []);
+    const workoutSet = new Set(profile.workoutDays || []);
+
+    // 1. DİYETİSYEN + ŞEF: Günleri, düzen kurallarını ve ortak malzemeli havuzu oluştur
     for (let d = 0; d < daysCount; d++) {
+      const dayLabel = window.DAY_NAMES[d % 7];
+      const isWorkout = workoutSet.has(dayLabel);
       const meals = {};
       for (const slot of ["kahvalti", "ogle", "aksam", "ara"]) {
+        if (skipMeals.has(slot)) {
+          meals[slot] = { recipeId: null, skipped: true, eatenOut: false, swappedReason: "Düzen gereği kapalı" };
+          continue;
+        }
         const candidates = filterRecipes(slot, profile, { economicOnly: false });
         candidates.sort((a, b) => {
-          const sa = scoreRecipe(a, usedIngredients, pantrySet, recentBySlot[slot], false);
-          const sb = scoreRecipe(b, usedIngredients, pantrySet, recentBySlot[slot], false);
+          const sa = scoreRecipe(a, usedIngredients, pantrySet, recentBySlot[slot], false, isWorkout);
+          const sb = scoreRecipe(b, usedIngredients, pantrySet, recentBySlot[slot], false, isWorkout);
           return sb - sa;
         });
 
@@ -3213,7 +3358,8 @@ window.SofraEngine = (function () {
         meals[slot] = {
           recipeId: chosen.id,
           eatenOut: false,
-          swappedReason: null
+          skipped: false,
+          swappedReason: isWorkout && (slot === "ogle" || slot === "aksam") ? "Spor günü · Yüksek protein" : null
         };
         recentBySlot[slot] = [chosen.id, ...recentBySlot[slot].slice(0, 3)];
         chosen.ingredients.forEach((i) => usedIngredients.add(i.itemId));
@@ -3221,7 +3367,8 @@ window.SofraEngine = (function () {
 
       planDays.push({
         dayIndex: d,
-        label: window.DAY_NAMES[d % 7],
+        label: dayLabel,
+        isWorkout,
         meals
       });
     }
@@ -3268,6 +3415,7 @@ window.SofraEngine = (function () {
       let swapCount = 0;
       for (const day of planDays) {
         for (const slot of ["aksam", "ogle", "kahvalti", "ara"]) {
+          if (!day.meals[slot] || day.meals[slot].skipped) continue;
           const cur = getRecipeById(day.meals[slot].recipeId);
           if (!cur || cur.tier === "ekonomik") continue;
 
@@ -3321,7 +3469,7 @@ window.SofraEngine = (function () {
   function handleEatenOut(state, dayIndex, slot) {
     const planDays = structuredClone(state.planDays);
     const day = planDays[dayIndex];
-    if (!day) return state;
+    if (!day || !day.meals[slot] || day.meals[slot].skipped) return state;
 
     const oldRecipe = getRecipeById(day.meals[slot].recipeId);
     day.meals[slot].eatenOut = !day.meals[slot].eatenOut;
@@ -3344,7 +3492,7 @@ window.SofraEngine = (function () {
       const lightOption = filterRecipes("aksam", state.profile, { economicOnly: true }).find(
         (r) => r.kcal <= 360
       );
-      if (lightOption && !planDays[targetDayIdx].meals.aksam.eatenOut && planDays[targetDayIdx].meals.aksam.recipeId !== lightOption.id) {
+      if (lightOption && planDays[targetDayIdx].meals.aksam && !planDays[targetDayIdx].meals.aksam.eatenOut && !planDays[targetDayIdx].meals.aksam.skipped && planDays[targetDayIdx].meals.aksam.recipeId !== lightOption.id) {
         planDays[targetDayIdx].meals.aksam = {
           recipeId: lightOption.id,
           eatenOut: false,
@@ -3387,7 +3535,7 @@ window.SofraEngine = (function () {
   function handleTiredQuickSwap(state, dayIndex, slot) {
     const planDays = structuredClone(state.planDays);
     const day = planDays[dayIndex];
-    if (!day) return state;
+    if (!day || !day.meals[slot] || day.meals[slot].skipped) return state;
 
     const currentId = day.meals[slot].recipeId;
     const quickList = filterRecipes(slot, state.profile, { forceQuick: true });
@@ -3425,7 +3573,7 @@ window.SofraEngine = (function () {
   function handleCycleMeal(state, dayIndex, slot) {
     const planDays = structuredClone(state.planDays);
     const day = planDays[dayIndex];
-    if (!day) return state;
+    if (!day || !day.meals[slot] || day.meals[slot].skipped) return state;
 
     const candidates = filterRecipes(slot, state.profile);
     if (candidates.length <= 1) return state;
@@ -3481,9 +3629,12 @@ window.SofraEngine = (function () {
 
     // 3. Yorgunum / 5 dakika / hızlı
     if (text.includes("yorgun") || text.includes("5 dk") || text.includes("5 dak") || text.includes("hızlı") || text.includes("hizli") || text.includes("vaktim yok")) {
-      nextState = handleTiredQuickSwap(nextState, 0, "aksam");
-      const newRec = getRecipeById(nextState.planDays[0].meals.aksam.recipeId);
-      actions.push(`Bugünün akşamına ${newRec.prepMin} dakikalık "${newRec.name}" tarifi eklendi ve alışveriş listesi güncellendi.`);
+      const targetSlot = nextState.planDays[0]?.meals?.aksam?.skipped ? "ogle" : "aksam";
+      nextState = handleTiredQuickSwap(nextState, 0, targetSlot);
+      const newRec = getRecipeById(nextState.planDays[0]?.meals?.[targetSlot]?.recipeId);
+      if (newRec) {
+        actions.push(`Bugünün ${window.MEAL_LABELS[targetSlot].toLowerCase()} öğününe ${newRec.prepMin} dakikalık "${newRec.name}" tarifi eklendi ve alışveriş listesi güncellendi.`);
+      }
     }
 
     // 4. Evde malzeme var -> Kiler güncelle
@@ -3507,12 +3658,183 @@ window.SofraEngine = (function () {
       actions.push(`Ev kilerine ${foundItems.join(", ")} eklendi ve alışveriş faturasından düşüldü (Yeni toplam: ${nextState.market.totalActive} TL).`);
     }
 
-    // 5. Diyet, alerji veya malzeme bazlı "sevmiyorum / istemiyorum / çıkar" algılayıcısı
+    // 5. Diyet Motoru: Alışkanlık, Düzen, Kişi Sayısı, Su, Spor, Kalori & Malzeme Hariç Tutma
     const norm = normalizeTr(rawText);
     if (!Array.isArray(nextState.profile.dislikedItems)) nextState.profile.dislikedItems = [];
     if (!Array.isArray(nextState.profile.allergens)) nextState.profile.allergens = [];
+    if (!Array.isArray(nextState.profile.skipMeals)) nextState.profile.skipMeals = [];
+    if (!Array.isArray(nextState.profile.workoutDays)) nextState.profile.workoutDays = [];
+    if (!Array.isArray(nextState.profile.habits)) nextState.profile.habits = [];
 
     let profileChanged = false;
+    const routineNotes = [];
+
+    // 5.1 Aralıklı Oruç & Öğün Düzeni
+    if (norm.includes("16:8") || norm.includes("16/8") || norm.includes("aralikli oruc")) {
+      nextState.profile.skipMeals = ["kahvalti"];
+      nextState.profile.eatingWindow = "12:00 – 20:00";
+      profileChanged = true;
+      routineNotes.push("16:8 aralıklı oruç düzeni aktif edildi (12:00–20:00, kahvaltı kapatıldı ve malzemeleri listeden çıkarıldı).");
+    } else if (norm.includes("14:10") || norm.includes("14/10")) {
+      nextState.profile.skipMeals = [];
+      nextState.profile.eatingWindow = "10:00 – 20:00";
+      profileChanged = true;
+      routineNotes.push("14:10 yeme penceresi (10:00–20:00) ayarlandı.");
+    }
+
+    if (norm.includes("kahvalti etmiyorum") || norm.includes("kahvaltisiz") || norm.includes("kahvalti yok") || norm.includes("kahvalti istem")) {
+      if (!nextState.profile.skipMeals.includes("kahvalti")) nextState.profile.skipMeals.push("kahvalti");
+      if (!nextState.profile.eatingWindow) nextState.profile.eatingWindow = "12:00 – 20:00";
+      profileChanged = true;
+      routineNotes.push("Kahvaltı öğünü kapatıldı ve malzemeleri alışveriş listesinden çıkarıldı.");
+    }
+    if (norm.includes("ara ogun istem") || norm.includes("ara ogunsuz") || norm.includes("ara ogun yok") || norm.includes("3 ogun") || norm.includes("uc ogun")) {
+      if (!nextState.profile.skipMeals.includes("ara")) nextState.profile.skipMeals.push("ara");
+      profileChanged = true;
+      routineNotes.push("Ara öğünler kapatıldı (3 ana öğün düzeni).");
+    }
+    if (norm.includes("2 ogun") || norm.includes("iki ogun")) {
+      nextState.profile.skipMeals = ["kahvalti", "ara"];
+      if (!nextState.profile.eatingWindow) nextState.profile.eatingWindow = "12:00 – 20:00";
+      profileChanged = true;
+      routineNotes.push("2 ana öğün düzenine (Öğle + Akşam) geçildi.");
+    }
+    if (norm.includes("orucu birak") || norm.includes("normal duzen") || norm.includes("tum ogunler") || norm.includes("4 ogun")) {
+      nextState.profile.skipMeals = [];
+      nextState.profile.eatingWindow = "";
+      profileChanged = true;
+      routineNotes.push("Tüm öğünler (Kahvaltı, Öğle, Akşam, Ara) tekrar açıldı.");
+    }
+
+    const lateStopMatch = norm.match(/(?:aksam\s*)?(18|19|20|21|7|8|9)(?::00)?(?:'?d[ea]n|.?dan|.?den)?\s*sonra\s*(?:yem|yemek|bir sey|bise)/);
+    if (lateStopMatch) {
+      let hr = parseInt(lateStopMatch[1], 10);
+      if (hr <= 10) hr += 12;
+      nextState.profile.eatingWindow = nextState.profile.skipMeals.includes("kahvalti")
+        ? `12:00 – ${hr}:00`
+        : `08:00 – ${hr}:00`;
+      profileChanged = true;
+      routineNotes.push(`Yeme penceresi akşam ${hr}:00 bitişli olarak ayarlandı.`);
+    }
+
+    // 5.2 Kişi Sayısı (Eşimle / 2 kişilik / 3 kişilik)
+    const servMatch = norm.match(/(\d)\s*kisilik|(\d)\s*kisi/);
+    if (servMatch) {
+      const cnt = Math.max(1, Math.min(6, parseInt(servMatch[1] || servMatch[2], 10)));
+      nextState.profile.servings = cnt;
+      profileChanged = true;
+      routineNotes.push(`Plan ve alışveriş miktarları ${cnt} kişilik olarak güncellendi.`);
+    } else if (norm.includes("esimle") || norm.includes("ikimiz") || norm.includes("iki kisilik")) {
+      nextState.profile.servings = 2;
+      profileChanged = true;
+      routineNotes.push("Plan ve alışveriş listesi eşinle birlikte 2 kişilik olarak çarpıldı.");
+    } else if (norm.includes("tek kisilik")) {
+      nextState.profile.servings = 1;
+      profileChanged = true;
+      routineNotes.push("Plan tekrar 1 kişilik olarak ayarlandı.");
+    }
+
+    // 5.3 Günlük Su Hedefi
+    const waterMatch = norm.match(/(\d(?:[.,]\d)?)\s*(?:l|lt|litre)\s*su/);
+    if (waterMatch) {
+      const wl = parseFloat(waterMatch[1].replace(",", "."));
+      if (wl >= 1 && wl <= 6) {
+        nextState.profile.waterLiters = wl;
+        profileChanged = true;
+        routineNotes.push(`Günlük su hedefin ${wl} litre olarak kaydedildi.`);
+      }
+    }
+
+    // 5.4 Spor Günleri & Yüksek Protein Desteği
+    if (norm.includes("spor") || norm.includes("antrenman") || norm.includes("fitness") || norm.includes("kosu")) {
+      const dayTokens = [
+        { k: "pazartesi", d: "Pazartesi" },
+        { k: "sali", d: "Salı" },
+        { k: "carsamba", d: "Çarşamba" },
+        { k: "persembe", d: "Perşembe" },
+        { k: "cuma", d: "Cuma" },
+        { k: "cumartesi", d: "Cumartesi" },
+        { k: "pazar", d: "Pazar" }
+      ];
+      const explicitDays = dayTokens.filter((t) => norm.includes(t.k)).map((t) => t.d);
+      nextState.profile.workoutDays = explicitDays.length > 0 ? explicitDays : ["Pazartesi", "Çarşamba", "Cuma"];
+      profileChanged = true;
+      routineNotes.push(`Spor günleri (${nextState.profile.workoutDays.join(", ")}) yüksek proteinli öğünlerle güçlendirildi.`);
+    }
+
+    // 5.5 Özel Beslenme Düzeni Kuralları
+    if (norm.includes("aksamlar hafif") || norm.includes("aksam hafif") || norm.includes("aksam az") || norm.includes("aksam corba")) {
+      nextState.profile.dinnerLightOnly = true;
+      profileChanged = true;
+      routineNotes.push("Akşam yemekleri hafif (≤380 kcal) seçeneklere daraltıldı.");
+    }
+    if (norm.includes("sekeri kes") || norm.includes("sekersiz") || norm.includes("tatli olmas") || norm.includes("tatli istem") || norm.includes("seker yok")) {
+      nextState.profile.noSugar = true;
+      profileChanged = true;
+      routineNotes.push("Şeker, bal, pekmez ve tatlı içeren tüm tarifler plandan çıkarıldı.");
+    }
+    if (norm.includes("oglen isteyim") || norm.includes("tasimalik") || norm.includes("pratik ogle") || norm.includes("ofiste")) {
+      nextState.profile.quickLunch = true;
+      profileChanged = true;
+      routineNotes.push("Öğle yemekleri 10–12 dk pratik/taşımalık tariflere ayarlandı.");
+    }
+
+    // 5.6 Kalori veya Kilo Hedefi Hesaplama
+    const kcalMatch = norm.match(/(\d{4})\s*(?:kcal|kalori)/);
+    if (kcalMatch) {
+      const kc = Math.max(1100, Math.min(3500, parseInt(kcalMatch[1], 10)));
+      nextState.profile.targetKcal = kc;
+      profileChanged = true;
+      routineNotes.push(`Günlük kalori hedefin ${kc} kcal olarak güncellendi.`);
+    } else {
+      const weightMatch = norm.match(/(\d{2,3})\s*kilo.*?(\d{2,3})/);
+      if (weightMatch) {
+        const curW = parseInt(weightMatch[1], 10);
+        const tgtW = parseInt(weightMatch[2], 10);
+        if (curW > tgtW && curW >= 45 && curW <= 180) {
+          const estKcal = Math.max(1350, Math.min(2200, Math.round((curW * 24 - 400) / 50) * 50));
+          nextState.profile.dietType = "kilo-verme";
+          nextState.profile.targetKcal = estKcal;
+          profileChanged = true;
+          routineNotes.push(`${curW} kg → ${tgtW} kg hedefine göre günlük hedef ${estKcal} kcal (kilo verme) olarak hesaplandı.`);
+        } else if (tgtW > curW && curW >= 40 && curW <= 150) {
+          const estKcal = Math.max(2000, Math.min(3200, Math.round((curW * 30 + 300) / 50) * 50));
+          nextState.profile.dietType = "kas-yapma";
+          nextState.profile.targetKcal = estKcal;
+          profileChanged = true;
+          routineNotes.push(`${curW} kg → ${tgtW} kg hedefine göre yüksek proteinli ${estKcal} kcal plan kuruldu.`);
+        }
+      }
+    }
+
+    // 5.7 Günlük Özel Alışkanlıklar
+    const habitDetectors = [
+      { keys: ["limonlu su", "ac karnina"], label: "Sabah aç karnına limonlu su" },
+      { keys: ["2 kahve", "iki kahve", "kahve aliskan", "turk kahvesi"], label: "Günde 2 fincan şekersiz kahve" },
+      { keys: ["yesil cay", "bitki cayi"], label: "Akşam bitki / yeşil çay rutini" },
+      { keys: ["yuruyus", "10 bin adim", "10000 adim"], label: "Günlük 30–45 dk yürüyüş" },
+      { keys: ["gece atistir", "gece yem"], label: "Gece atıştırması kapalı" },
+      { keys: ["hafta sonu serbest", "haftasonu serbest"], label: "Hafta sonu esnek denge" }
+    ];
+    for (const h of habitDetectors) {
+      if (h.keys.some((k) => norm.includes(k))) {
+        if (!nextState.profile.habits.includes(h.label)) {
+          nextState.profile.habits.push(h.label);
+          profileChanged = true;
+          routineNotes.push(`Alışkanlık eklendi: ${h.label}.`);
+        }
+      }
+    }
+    if (norm.startsWith("aliskanlik:") || norm.startsWith("rutin:") || norm.startsWith("duzen:")) {
+      const customHabit = rawText.split(":").slice(1).join(":").trim();
+      if (customHabit && !nextState.profile.habits.includes(customHabit)) {
+        nextState.profile.habits.push(customHabit);
+        profileChanged = true;
+        routineNotes.push(`Özel düzen notu kaydedildi: ${customHabit}.`);
+      }
+    }
+
+    // 5.8 Beslenme Tipi
     if (norm.includes("vejetaryen")) {
       nextState.profile.dietType = "vejetaryen";
       profileChanged = true;
@@ -3533,8 +3855,14 @@ window.SofraEngine = (function () {
       "olmasa", "haric", "alerji", "dokunuyor", "nefret", "kaldir"
     ];
     const allowTriggers = ["tekrar ekle", "geri al", "yiyebilirim", "seviyorum", "olabilir", "geri ekle"];
-    const isNegative = negativeTriggers.some((w) => norm.includes(w));
-    const isAllowBack = allowTriggers.some((w) => norm.includes(w));
+
+    // Yeme penceresi, öğün kapatma ve alışkanlık ifadelerini malzeme hariç tutma analizinden ayır
+    const exclusionClauses = norm
+      .replace(/(?:aksam\s*)?(?:18|19|20|21|7|8|9)(?::00)?(?:'?d[ea]n|.?dan|.?den)?\s*sonra\s*(?:yemiyorum|yemem|yemek|bir sey|bise)/g, "")
+      .replace(/\b(?:kahvalti|ara ogun|gece)\s*(?:etmiyorum|istemiyorum|istemem|yok|olmasin|yemiyorum|yemem)\b/g, "")
+      .split(/[,.;!\n]+/)
+      .map((c) => c.trim())
+      .filter(Boolean);
 
     const itemAliases = [
       { keys: ["lor peynir", "lor"], items: ["lor_peyniri"] },
@@ -3578,19 +3906,24 @@ window.SofraEngine = (function () {
       { keys: ["sut urun", "laktoz", "sut icm", "sut sev", "sut istem", "sut olmas"], allergen: "sut", label: "Süt Ürünleri" },
       { keys: ["balik"], allergen: "balik", label: "Balık" },
       { keys: ["yumurta"], allergen: "yumurta", label: "Yumurta" },
-      { keys: ["gluten", "ekmek"], allergen: "gluten", label: "Gluten" },
+      { keys: ["gluten", "ekmek", "hamur isi"], allergen: "gluten", label: "Gluten" },
       { keys: ["kuruyemis"], allergen: "kuruyemis", label: "Kuruyemiş" }
     ];
 
     const matchedDislikedNames = [];
     const matchedRestoredNames = [];
 
-    if (isNegative || isAllowBack) {
-      // 5a. Önce spesifik malzeme takma adlarını tara ("lor peyniri" -> sadece lor, "peynir" geneli değil!)
+    for (const clause of exclusionClauses) {
+      const isNegative = negativeTriggers.some((w) => clause.includes(w));
+      const isAllowBack = allowTriggers.some((w) => clause.includes(w));
+      if (!isNegative && !isAllowBack) continue;
+
+      let clauseMatchedAny = false;
       let specificCheeseMatched = false;
       for (const entry of itemAliases) {
         if (entry.keys.includes("peynir") && specificCheeseMatched) continue;
-        if (entry.keys.some((k) => norm.includes(k))) {
+        if (entry.keys.some((k) => clause.includes(k))) {
+          clauseMatchedAny = true;
           if (entry.keys.includes("lor") || entry.keys.includes("beyaz peynir") || entry.keys.includes("kasar")) {
             specificCheeseMatched = true;
           }
@@ -3600,18 +3933,15 @@ window.SofraEngine = (function () {
               const idx = nextState.profile.dislikedItems.indexOf(itemId);
               if (idx >= 0) {
                 nextState.profile.dislikedItems.splice(idx, 1);
-                matchedRestoredNames.push(label);
+                if (!matchedRestoredNames.includes(label)) matchedRestoredNames.push(label);
                 profileChanged = true;
               }
             } else {
               if (!nextState.profile.dislikedItems.includes(itemId)) {
                 nextState.profile.dislikedItems.push(itemId);
-                matchedDislikedNames.push(label);
-                profileChanged = true;
-              } else if (!matchedDislikedNames.includes(label)) {
-                matchedDislikedNames.push(label);
-                profileChanged = true;
               }
+              if (!matchedDislikedNames.includes(label)) matchedDislikedNames.push(label);
+              profileChanged = true;
               if (Array.isArray(nextState.extraCart)) {
                 nextState.extraCart = nextState.extraCart.filter((e) => e.itemId !== itemId);
               }
@@ -3620,15 +3950,15 @@ window.SofraEngine = (function () {
         }
       }
 
-      // 5b. Alerjen / genel grup kontrolü (ör. "balık sevmiyorum", "ton balığı" değilse genel balık)
       for (const al of allergenAliases) {
-        if (al.allergen === "balik" && norm.includes("ton")) continue;
-        if (al.keys.some((k) => norm.includes(k))) {
+        if (al.allergen === "balik" && clause.includes("ton")) continue;
+        if (al.keys.some((k) => clause.includes(k))) {
+          clauseMatchedAny = true;
           if (isAllowBack) {
             const idx = nextState.profile.allergens.indexOf(al.allergen);
             if (idx >= 0) {
               nextState.profile.allergens.splice(idx, 1);
-              matchedRestoredNames.push(al.label);
+              if (!matchedRestoredNames.includes(al.label)) matchedRestoredNames.push(al.label);
               profileChanged = true;
             }
           } else {
@@ -3641,23 +3971,22 @@ window.SofraEngine = (function () {
         }
       }
 
-      // 5c. Katalogdaki diğer tüm ürün adlarını tara (tam ad veya >=5 harfli kök eşleşme)
-      if (!matchedDislikedNames.length && !matchedRestoredNames.length) {
+      if (!clauseMatchedAny) {
         for (const [id, item] of Object.entries(window.MARKET_ITEMS)) {
           const baseName = normalizeTr(item.name.split("(")[0].trim());
-          if (baseName.length >= 4 && norm.includes(baseName)) {
+          if (baseName.length >= 4 && clause.includes(baseName)) {
             if (isAllowBack) {
               const idx = nextState.profile.dislikedItems.indexOf(id);
               if (idx >= 0) {
                 nextState.profile.dislikedItems.splice(idx, 1);
-                matchedRestoredNames.push(item.name);
+                if (!matchedRestoredNames.includes(item.name)) matchedRestoredNames.push(item.name);
                 profileChanged = true;
               }
             } else {
               if (!nextState.profile.dislikedItems.includes(id)) {
                 nextState.profile.dislikedItems.push(id);
               }
-              matchedDislikedNames.push(item.name);
+              if (!matchedDislikedNames.includes(item.name)) matchedDislikedNames.push(item.name);
               if (Array.isArray(nextState.extraCart)) {
                 nextState.extraCart = nextState.extraCart.filter((e) => e.itemId !== id);
               }
@@ -3673,30 +4002,116 @@ window.SofraEngine = (function () {
       nextState.planDays = rebuilt.planDays;
       nextState.market = rebuilt.market;
       nextState.logs = rebuilt.logs;
+      if (routineNotes.length > 0) {
+        actions.push(...routineNotes);
+      }
       if (matchedDislikedNames.length > 0) {
-        actions.push(`${matchedDislikedNames.join(", ")} hariç tutulanlara eklendi; bu malzemeyi içeren tüm öğünler çıkarılıp yeni diyet, tarif ve alışveriş listesi oluşturuldu.`);
+        actions.push(`${matchedDislikedNames.join(", ")} hariç tutulanlara eklendi; bu malzemeyi içeren tüm öğünler çıkarılıp yeni plan oluşturuldu.`);
       } else if (matchedRestoredNames.length > 0) {
-        actions.push(`${matchedRestoredNames.join(", ")} tekrar planına dahil edildi ve öğünlerin güncellendi.`);
-      } else {
-        actions.push("Diyet ve tercihlerin güncellendi; öğünler, tarifler ve alışveriş listesi yenilendi.");
+        actions.push(`${matchedRestoredNames.join(", ")} tekrar planına dahil edildi.`);
+      } else if (routineNotes.length === 0) {
+        actions.push("Diyet ve düzen tercihlerin güncellendi; öğünler, tarifler ve alışveriş listesi yenilendi.");
       }
     }
 
     if (actions.length === 0) {
-      nextState.logs.unshift(
-        createLog("yonetici", "bilgi", `Mesaj alındı: "${rawText}". Örnek hızlı komutlar: bütçe belirleme, dışarıda yeme, yorgun gün veya evdeki malzemeyi söyleme.`)
-      );
       return {
         nextState,
+        matchedLocal: false,
         reply:
-          "İsteğini tam anlayamadım. Örneğin şunları yazabilirsin:\n• \"Bütçemi 1200 TL yap\"\n• \"Bugün akşam dışarıda yiyeceğim\"\n• \"Bugün çok yorgunum 5 dakikalık yemek ver\"\n• \"Evde tavuk, kabak ve yoğurt var\"\n• \"Balık sevmiyorum, planı güncelle\""
+          "İsteğini tam eşleştiremedim. Şunlar gibi yazabilirsin:\n• \"16:8 aralıklı oruç yapıyorum\" veya \"Akşam 19:00'dan sonra yemiyorum\"\n• \"Eşimle 2 kişilik yap, bütçe 1800 TL\"\n• \"Akşamlar hafif olsun, şekeri kes\"\n• \"Günde 3 litre su, haftada 3 gün spor yapıyorum\"\n• \"85 kiloyum 75'e inmek istiyorum\" veya \"Lor peyniri sevmiyorum\""
       };
     }
 
     return {
       nextState,
+      matchedLocal: true,
       reply: actions.join("\n")
     };
+  }
+
+  // Yapay Zeka (Gemini/OpenAI) JSON çıktısını doğrudan canlı plana uygular
+  function applyStructuredPatch(state, patch) {
+    if (!patch || typeof patch !== "object") return { nextState: state, summary: null };
+    const nextState = structuredClone(state);
+    const p = nextState.profile;
+    if (!Array.isArray(p.dislikedItems)) p.dislikedItems = [];
+    if (!Array.isArray(p.skipMeals)) p.skipMeals = [];
+    if (!Array.isArray(p.workoutDays)) p.workoutDays = [];
+    if (!Array.isArray(p.habits)) p.habits = [];
+
+    let changed = false;
+    if (patch.dietType && ["dengeli", "kilo-verme", "kas-yapma", "dusuk-karb", "vejetaryen"].includes(patch.dietType)) {
+      p.dietType = patch.dietType; changed = true;
+    }
+    if (patch.days && [3, 5, 7].includes(Number(patch.days))) {
+      p.days = Number(patch.days); changed = true;
+    }
+    if (patch.targetKcal && Number(patch.targetKcal) >= 1100 && Number(patch.targetKcal) <= 3500) {
+      p.targetKcal = Math.round(Number(patch.targetKcal)); changed = true;
+    }
+    if (patch.budgetTl && Number(patch.budgetTl) >= 400 && Number(patch.budgetTl) <= 15000) {
+      p.budgetTl = Math.round(Number(patch.budgetTl)); changed = true;
+    }
+    if (patch.servings && Number(patch.servings) >= 1 && Number(patch.servings) <= 6) {
+      p.servings = Number(patch.servings); changed = true;
+    }
+    if (patch.maxPrepMin && Number(patch.maxPrepMin) >= 5 && Number(patch.maxPrepMin) <= 30) {
+      p.maxPrepMin = Number(patch.maxPrepMin); changed = true;
+    }
+    if (typeof patch.eatingWindow === "string") {
+      p.eatingWindow = patch.eatingWindow; changed = true;
+    }
+    if (Array.isArray(patch.skipMeals)) {
+      p.skipMeals = patch.skipMeals.filter((s) => ["kahvalti", "ogle", "aksam", "ara"].includes(s)); changed = true;
+    }
+    if (typeof patch.dinnerLightOnly === "boolean") {
+      p.dinnerLightOnly = patch.dinnerLightOnly; changed = true;
+    }
+    if (typeof patch.quickLunch === "boolean") {
+      p.quickLunch = patch.quickLunch; changed = true;
+    }
+    if (typeof patch.noSugar === "boolean") {
+      p.noSugar = patch.noSugar; changed = true;
+    }
+    if (patch.waterLiters && Number(patch.waterLiters) >= 1 && Number(patch.waterLiters) <= 6) {
+      p.waterLiters = Number(patch.waterLiters); changed = true;
+    }
+    if (Array.isArray(patch.workoutDays)) {
+      p.workoutDays = patch.workoutDays; changed = true;
+    }
+    if (Array.isArray(patch.addHabits)) {
+      for (const h of patch.addHabits) {
+        if (h && !p.habits.includes(h)) { p.habits.push(h); changed = true; }
+      }
+    }
+    if (Array.isArray(patch.addDislikedNames)) {
+      for (const nm of patch.addDislikedNames) {
+        const q = normalizeTr(nm);
+        for (const [id, it] of Object.entries(window.MARKET_ITEMS)) {
+          if (normalizeTr(it.name).includes(q) && !p.dislikedItems.includes(id)) {
+            p.dislikedItems.push(id); changed = true;
+          }
+        }
+      }
+    }
+    if (Array.isArray(patch.removeDislikedNames)) {
+      for (const nm of patch.removeDislikedNames) {
+        const q = normalizeTr(nm);
+        p.dislikedItems = p.dislikedItems.filter((id) => !normalizeTr(window.MARKET_ITEMS[id]?.name || "").includes(q));
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      const rebuilt = generateFullPlan(p, nextState.pantryIds, nextState.customPrices, nextState.logs, nextState.extraCart);
+      nextState.planDays = rebuilt.planDays;
+      nextState.market = rebuilt.market;
+      nextState.logs = rebuilt.logs;
+    }
+
+    const parts = [patch.summary, patch.customNote].filter(Boolean);
+    return { nextState, summary: parts.join("\n") || null };
   }
 
   return {
@@ -3708,12 +4123,14 @@ window.SofraEngine = (function () {
     handleTiredQuickSwap,
     handleCycleMeal,
     parseNaturalCommand,
+    applyStructuredPatch,
     createLog
   };
 })();
 
 </script>
   <script>
+// === js/app.js ===
 // Sofra - Sade Diyet, Tarif ve Alışveriş Arayüzü (4 Ajan Arka Planda Çalışır)
 
 (function () {
@@ -3722,13 +4139,53 @@ window.SofraEngine = (function () {
   const DEFAULT_PROFILE = {
     dietType: "kilo-verme",
     days: 5,
+    servings: 1,
     targetKcal: 1700,
     budgetTl: 1350,
     marketBand: "eco",
     maxPrepMin: 25,
     allergens: [],
-    dislikedItems: []
+    dislikedItems: [],
+    eatingWindow: "",
+    skipMeals: [],
+    dinnerLightOnly: false,
+    quickLunch: false,
+    noSugar: false,
+    waterLiters: 2.5,
+    workoutDays: [],
+    habits: []
   };
+
+  function todayKey() {
+    const d = new Date();
+    const mm = String(d.getMonth() + 1).padStart(2, "0");
+    const dd = String(d.getDate()).padStart(2, "0");
+    return `${d.getFullYear()}-${mm}-${dd}`;
+  }
+
+  function normalizeProfile(raw) {
+    const p = { ...DEFAULT_PROFILE, ...(raw || {}) };
+    p.servings = Math.max(1, Math.min(6, parseInt(p.servings, 10) || 1));
+    p.waterLiters = Math.max(1, Math.min(6, Number(p.waterLiters) || 2.5));
+    if (!Array.isArray(p.allergens)) p.allergens = [];
+    if (!Array.isArray(p.dislikedItems)) p.dislikedItems = [];
+    if (!Array.isArray(p.skipMeals)) p.skipMeals = [];
+    if (!Array.isArray(p.workoutDays)) p.workoutDays = [];
+    if (!Array.isArray(p.habits)) p.habits = [];
+    p.eatingWindow = typeof p.eatingWindow === "string" ? p.eatingWindow : "";
+    p.dinnerLightOnly = Boolean(p.dinnerLightOnly);
+    p.quickLunch = Boolean(p.quickLunch);
+    p.noSugar = Boolean(p.noSugar);
+    return p;
+  }
+
+  function normalizeWaterLog(raw) {
+    const today = todayKey();
+    if (raw && raw.date === today && typeof raw.liters === "number") {
+      return { date: today, liters: Math.max(0, Math.round(raw.liters * 100) / 100) };
+    }
+    return { date: today, liters: 0 };
+  }
 
   // Başlangıç ev ihtiyaçları (Google Keep aktif listesindeki Süt dahil)
   const DEFAULT_EXTRA_CART = [{ itemId: "sut", qty: 1 }];
@@ -3773,6 +4230,8 @@ window.SofraEngine = (function () {
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && parsed.profile && parsed.planDays && parsed.planDays.length > 0) {
+          parsed.profile = normalizeProfile(parsed.profile);
+          parsed.waterLog = normalizeWaterLog(parsed.waterLog);
           if (!Array.isArray(parsed.extraCart)) parsed.extraCart = [...DEFAULT_EXTRA_CART];
           parsed.market = window.SofraEngine.computeMarketList(
             parsed.planDays,
@@ -3788,7 +4247,7 @@ window.SofraEngine = (function () {
       console.warn("Kayıtlı durum okunamadı:", err);
     }
 
-    const profile = { ...DEFAULT_PROFILE };
+    const profile = normalizeProfile(DEFAULT_PROFILE);
     const pantryIds = [...window.DEFAULT_PANTRY];
     const customPrices = {};
     const extraCart = [...DEFAULT_EXTRA_CART];
@@ -3800,6 +4259,7 @@ window.SofraEngine = (function () {
       customPrices,
       extraCart,
       checkedItems: [],
+      waterLog: normalizeWaterLog(null),
       aiSettings: { provider: "none", apiKey: "" },
       planDays: built.planDays,
       market: built.market,
@@ -3980,12 +4440,128 @@ window.SofraEngine = (function () {
     document.getElementById("count-pantry-inline").textContent = `${state.pantryIds.length}`;
   }
 
+  function renderRoutineBar() {
+    const bar = document.getElementById("active-routine-bar");
+    if (!bar) return;
+
+    const p = normalizeProfile(state.profile);
+    state.profile = p;
+    state.waterLog = normalizeWaterLog(state.waterLog);
+
+    const pills = [];
+
+    // 1. Günlük tıklanabilir su takipçisi
+    const drunk = state.waterLog.liters;
+    const goal = p.waterLiters || 2.5;
+    const reached = drunk >= goal;
+    const drunkStr = drunk.toLocaleString("tr-TR", { maximumFractionDigits: 2 });
+    const goalStr = goal.toLocaleString("tr-TR", { maximumFractionDigits: 1 });
+    pills.push(`
+      <span class="routine-pill is-water tabular">
+        ${window.icon("droplet", "ic ic-sm")}
+        <span>Su: ${drunkStr} / ${goalStr} L${reached ? " · Tamam" : ""}</span>
+        ${drunk > 0 ? `<button type="button" class="routine-pill-btn" data-water-delta="-0.25" title="1 bardak azalt">−</button>` : ""}
+        <button type="button" class="routine-pill-btn" data-water-delta="0.25" title="1 bardak (250 ml) ekle">+1 Bardak</button>
+      </span>
+    `);
+
+    // 2. Kişi sayısı (2+ ise)
+    if (p.servings > 1) {
+      pills.push(`
+        <span class="routine-pill">
+          ${window.icon("utensils", "ic ic-sm")}
+          <span>${p.servings} Kişilik · Market ×${p.servings}</span>
+          <button type="button" class="routine-remove" data-clear-routine="servings" title="1 kişiliğe dön">×</button>
+        </span>
+      `);
+    }
+
+    // 3. Yeme penceresi / Aralıklı oruç
+    if (p.eatingWindow) {
+      pills.push(`
+        <span class="routine-pill">
+          ${window.icon("clock", "ic ic-sm")}
+          <span>Yeme Penceresi: ${escapeHtml(p.eatingWindow)}</span>
+          <button type="button" class="routine-remove" data-clear-routine="eatingWindow" title="Yeme penceresini kaldır">×</button>
+        </span>
+      `);
+    }
+
+    // 4. Kapalı öğünler
+    for (const slot of p.skipMeals) {
+      const label = window.MEAL_LABELS[slot] || slot;
+      pills.push(`
+        <span class="routine-pill">
+          <span>${escapeHtml(label)} Kapalı</span>
+          <button type="button" class="routine-remove" data-unskip-meal="${slot}" title="${escapeHtml(label)} öğününü tekrar aç">×</button>
+        </span>
+      `);
+    }
+
+    // 5. Akşam hafif / Pratik öğle / Şekersiz
+    if (p.dinnerLightOnly) {
+      pills.push(`
+        <span class="routine-pill">
+          ${window.icon("leaf", "ic ic-sm")}
+          <span>Akşamlar Hafif</span>
+          <button type="button" class="routine-remove" data-clear-routine="dinnerLightOnly" title="Kuralı kaldır">×</button>
+        </span>
+      `);
+    }
+    if (p.quickLunch) {
+      pills.push(`
+        <span class="routine-pill">
+          ${window.icon("zap", "ic ic-sm")}
+          <span>Öğle Pratik (≤12 dk)</span>
+          <button type="button" class="routine-remove" data-clear-routine="quickLunch" title="Kuralı kaldır">×</button>
+        </span>
+      `);
+    }
+    if (p.noSugar) {
+      pills.push(`
+        <span class="routine-pill">
+          <span>Şekersiz</span>
+          <button type="button" class="routine-remove" data-clear-routine="noSugar" title="Kuralı kaldır">×</button>
+        </span>
+      `);
+    }
+
+    // 6. Spor günleri
+    if (p.workoutDays.length > 0) {
+      const shortMap = {
+        Pazartesi: "Pzt", Salı: "Sal", Çarşamba: "Çar",
+        Perşembe: "Per", Cuma: "Cum", Cumartesi: "Cmt", Pazar: "Paz"
+      };
+      const shortList = p.workoutDays.map((d) => shortMap[d] || d).join(", ");
+      pills.push(`
+        <span class="routine-pill">
+          ${window.icon("flame", "ic ic-sm")}
+          <span>Spor: ${escapeHtml(shortList)}</span>
+          <button type="button" class="routine-remove" data-clear-routine="workoutDays" title="Spor günlerini kaldır">×</button>
+        </span>
+      `);
+    }
+
+    // 7. Özel alışkanlıklar
+    p.habits.forEach((h, idx) => {
+      pills.push(`
+        <span class="routine-pill">
+          ${window.icon("sparkles", "ic ic-sm")}
+          <span>${escapeHtml(h)}</span>
+          <button type="button" class="routine-remove" data-remove-habit="${idx}" title="Alışkanlığı kaldır">×</button>
+        </span>
+      `);
+    });
+
+    bar.innerHTML = pills.join("");
+  }
+
   function renderBentoSummary() {
     const avgKcal = Math.round(
       state.planDays.reduce((acc, day) => {
         const daySum = ["kahvalti", "ogle", "aksam", "ara"].reduce((s, slot) => {
           const e = day.meals[slot];
-          if (!e || e.eatenOut) return s;
+          if (!e || e.eatenOut || e.skipped) return s;
           const r = window.SofraEngine.getRecipeById(e.recipeId);
           return s + (r ? r.kcal : 0);
         }, 0);
@@ -3997,7 +4573,7 @@ window.SofraEngine = (function () {
       state.planDays.reduce((acc, day) => {
         const daySum = ["kahvalti", "ogle", "aksam", "ara"].reduce((s, slot) => {
           const e = day.meals[slot];
-          if (!e || e.eatenOut) return s;
+          if (!e || e.eatenOut || e.skipped) return s;
           const r = window.SofraEngine.getRecipeById(e.recipeId);
           return s + (r ? r.protein : 0);
         }, 0);
@@ -4009,13 +4585,16 @@ window.SofraEngine = (function () {
     const overBudget = m.totalActive > state.profile.budgetTl;
     const budgetPct = Math.min(100, Math.round((m.totalActive / (state.profile.budgetTl || 1)) * 100));
     const bandLabel = state.profile.marketBand === "eco" ? "BİM / A101 / ŞOK" : "Migros / Carrefour";
+    const servings = Math.max(1, parseInt(state.profile.servings, 10) || 1);
+    const servingsNote = servings > 1 ? ` · ${servings} kişilik` : "";
+    const windowNote = state.profile.eatingWindow ? ` · ${escapeHtml(state.profile.eatingWindow)}` : "";
 
     document.getElementById("bento-hero-card").innerHTML = `
       <div class="card-pad">
         <div class="card-header">
           <div>
             <h2 class="card-title">Haftalık Bütçe ve Günlük Kalori</h2>
-            <p class="card-subtitle">${state.planDays.length} günlük plan · ${bandLabel} fiyat bandı</p>
+            <p class="card-subtitle">${state.planDays.length} günlük plan${servingsNote} · ${bandLabel}${windowNote}</p>
           </div>
           <span class="tag ${overBudget ? "tag-terracotta" : "tag-botanical"}">
             ${overBudget ? `+${formatNum(m.totalActive - state.profile.budgetTl)} ₺ aşım` : `Bütçe içinde`}
@@ -4105,6 +4684,8 @@ window.SofraEngine = (function () {
   function renderProfileForm() {
     document.getElementById("inp-diet").value = state.profile.dietType;
     document.getElementById("inp-days").value = String(state.profile.days);
+    const servEl = document.getElementById("inp-servings");
+    if (servEl) servEl.value = String(state.profile.servings || 1);
     document.getElementById("inp-kcal").value = state.profile.targetKcal;
     document.getElementById("inp-budget").value = state.profile.budgetTl;
     document.getElementById("inp-band").value = state.profile.marketBand;
@@ -4135,7 +4716,7 @@ window.SofraEngine = (function () {
       state.planDays
         .map(
           (d, idx) =>
-            `<button class="seg-btn ${idx === selectedDay ? "active" : ""}" data-day-idx="${idx}">${d.label}</button>`
+            `<button class="seg-btn ${idx === selectedDay ? "active" : ""}" data-day-idx="${idx}">${d.label}${d.isWorkout ? " · Spor" : ""}</button>`
         )
         .join("");
 
@@ -4145,6 +4726,26 @@ window.SofraEngine = (function () {
     const cardsHtml = ["kahvalti", "ogle", "aksam", "ara"]
       .map((slot) => {
         const entry = day.meals[slot];
+        if (!entry || entry.skipped) {
+          return `
+            <article class="skipped-meal-card">
+              <div>
+                <div class="card-eyebrow-row" style="margin-bottom:6px">
+                  <span class="slot-kicker">${window.MEAL_LABELS[slot]}</span>
+                  <span class="tag tag-neutral">Düzen gereği kapalı</span>
+                </div>
+                <p class="card-subtitle">
+                  ${state.profile.eatingWindow ? `Yeme penceresi (${escapeHtml(state.profile.eatingWindow)}) kapsamında kapalı; malzemeleri marketten çıkarıldı.` : "Bu öğün planından ve alışveriş listenden çıkarıldı."}
+                </p>
+              </div>
+              <div>
+                <button type="button" class="btn btn-outline btn-sm" data-unskip-meal="${slot}">
+                  ${window.icon("plus", "ic ic-sm")} Öğünü Tekrar Aç
+                </button>
+              </div>
+            </article>
+          `;
+        }
         const r = window.SofraEngine.getRecipeById(entry.recipeId);
         if (!r) return "";
 
@@ -4198,12 +4799,14 @@ window.SofraEngine = (function () {
       })
       .join("");
 
+    const servings = Math.max(1, parseInt(state.profile.servings, 10) || 1);
     document.getElementById("day-macro-bar").innerHTML = `
-      <div class="macro-strip-item"><span>Seçili Gün</span><strong>${day.label}</strong></div>
-      <div class="macro-strip-item"><span>Enerji</span><strong>${formatNum(kcal)} / ${formatNum(state.profile.targetKcal)} kcal</strong></div>
+      <div class="macro-strip-item"><span>Seçili Gün</span><strong>${day.label}${day.isWorkout ? " · Spor Günü" : ""}</strong></div>
+      <div class="macro-strip-item"><span>Enerji${servings > 1 ? " (Kişi Başı)" : ""}</span><strong>${formatNum(kcal)} / ${formatNum(state.profile.targetKcal)} kcal</strong></div>
       <div class="macro-strip-item"><span>Protein</span><strong>${protein}g</strong></div>
       <div class="macro-strip-item"><span>Karbonhidrat</span><strong>${carb}g</strong></div>
       <div class="macro-strip-item"><span>Yağ</span><strong>${fat}g</strong></div>
+      ${state.profile.eatingWindow ? `<div class="macro-strip-item"><span>Yeme Penceresi</span><strong>${escapeHtml(state.profile.eatingWindow)}</strong></div>` : ""}
     `;
     document.getElementById("day-meals-grid").innerHTML = cardsHtml;
 
@@ -4214,7 +4817,7 @@ window.SofraEngine = (function () {
     const planIds = new Set();
     state.planDays.forEach((d) => {
       ["kahvalti", "ogle", "aksam", "ara"].forEach((s) => {
-        if (d.meals[s] && !d.meals[s].eatenOut) planIds.add(d.meals[s].recipeId);
+        if (d.meals[s] && !d.meals[s].eatenOut && !d.meals[s].skipped && d.meals[s].recipeId) planIds.add(d.meals[s].recipeId);
       });
     });
 
@@ -4330,6 +4933,7 @@ window.SofraEngine = (function () {
           </div>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          ${state.profile.servings > 1 ? `<span class="tag tag-botanical">${state.profile.servings} kişilik miktar</span>` : ""}
           <span class="tag tag-neutral tabular">BİM / A101 / ŞOK: ${formatNum(m.totalEco)} ₺</span>
           <span class="tag tag-neutral tabular">Migros / Carrefour: ${formatNum(m.totalStd)} ₺</span>
           ${
@@ -4775,6 +5379,7 @@ window.SofraEngine = (function () {
 
   function renderAll() {
     renderSidebarCounts();
+    renderRoutineBar();
     renderBentoSummary();
     renderProfileForm();
     renderDietPool();
@@ -4836,16 +5441,19 @@ window.SofraEngine = (function () {
     document.getElementById("profile-form").addEventListener("submit", (e) => {
       e.preventDefault();
       const allergens = Array.from(document.querySelectorAll("#allergen-pills input:checked")).map((c) => c.value);
-      state.profile = {
+      const servEl = document.getElementById("inp-servings");
+      state.profile = normalizeProfile({
+        ...state.profile,
         dietType: document.getElementById("inp-diet").value,
         days: parseInt(document.getElementById("inp-days").value, 10) || 5,
+        servings: servEl ? parseInt(servEl.value, 10) || 1 : (state.profile.servings || 1),
         targetKcal: parseInt(document.getElementById("inp-kcal").value, 10) || 1700,
         budgetTl: parseInt(document.getElementById("inp-budget").value, 10) || 1350,
         marketBand: document.getElementById("inp-band").value,
         maxPrepMin: parseInt(document.getElementById("inp-prep").value, 10) || 25,
         allergens,
         dislikedItems: state.profile.dislikedItems || []
-      };
+      });
 
       const rebuilt = window.SofraEngine.generateFullPlan(
         state.profile,
@@ -4877,30 +5485,58 @@ window.SofraEngine = (function () {
       if (!text) return;
 
       const replyBox = document.getElementById("manager-reply");
+      const hasAi = state.aiSettings?.provider !== "none" && Boolean(state.aiSettings?.apiKey?.trim());
       const result = window.SofraEngine.parseNaturalCommand(state, text);
-      state = result.nextState;
-      saveState();
-      renderAll();
 
-      replyBox.textContent = result.reply;
+      if (result.matchedLocal) {
+        state = result.nextState;
+        state.profile = normalizeProfile(state.profile);
+        saveState();
+        renderAll();
+      }
+
+      replyBox.textContent = result.matchedLocal
+        ? result.reply
+        : hasAi
+        ? "İsteğin analiz edilip diyet düzenine uyarlanıyor..."
+        : result.reply;
       replyBox.classList.remove("hidden");
       input.value = "";
 
-      if (state.aiSettings?.provider !== "none" && state.aiSettings?.apiKey) {
-        replyBox.textContent += "\n\nÖneri hazırlanıyor...";
+      if (hasAi && window.SofraLLM?.interpretDietRequest) {
+        if (result.matchedLocal) {
+          replyBox.textContent += "\n\nAkıllı detaylar kontrol ediliyor...";
+        }
         try {
-          const contextSummary = `Hedef: ${state.profile.dietType}, ${state.profile.days} gün, ${state.profile.targetKcal} kcal/gün, Bütçe: ${state.profile.budgetTl} TL, Sepet: ${state.market.totalActive} TL, Ev Kileri: ${state.pantryIds.join(", ")}`;
-          const aiText = await window.SofraLLM.askCoach({
+          const p = state.profile;
+          const contextSummary = [
+            `Hedef: ${p.dietType}, ${p.days} gün, ${p.servings} kişilik, ${p.targetKcal} kcal/gün`,
+            `Bütçe: ${p.budgetTl} TL (Sepet: ${state.market.totalActive} TL)`,
+            p.eatingWindow ? `Yeme Penceresi: ${p.eatingWindow}` : "",
+            p.skipMeals.length ? `Kapalı Öğünler: ${p.skipMeals.join(", ")}` : "",
+            p.workoutDays.length ? `Spor Günleri: ${p.workoutDays.join(", ")}` : "",
+            p.habits.length ? `Alışkanlıklar: ${p.habits.join("; ")}` : "",
+            `Su Hedefi: ${p.waterLiters}L`
+          ].filter(Boolean).join(" | ");
+
+          const patch = await window.SofraLLM.interpretDietRequest({
             provider: state.aiSettings.provider,
             apiKey: state.aiSettings.apiKey,
             userMessage: text,
             contextSummary
           });
-          if (aiText) {
-            replyBox.textContent = `${aiText}\n\nUygulanan Güncelleme:\n${result.reply}`;
+          if (patch) {
+            const applied = window.SofraEngine.applyStructuredPatch(state, patch);
+            state = applied.nextState;
+            state.profile = normalizeProfile(state.profile);
+            saveState();
+            renderAll();
+            replyBox.textContent = applied.summary || result.reply;
           }
         } catch (err) {
-          replyBox.textContent = `${result.reply}\n\nBağlantı notu: ${err.message}`;
+          replyBox.textContent = result.matchedLocal
+            ? `${result.reply}\n\nBağlantı notu: ${err.message}`
+            : `Akıllı bağlantı hatası: ${err.message}\n\n${result.reply}`;
         }
       }
     });
@@ -5080,6 +5716,80 @@ window.SofraEngine = (function () {
         return;
       }
 
+      const waterBtn = e.target.closest("[data-water-delta]");
+      if (waterBtn) {
+        const delta = parseFloat(waterBtn.dataset.waterDelta);
+        state.waterLog = normalizeWaterLog(state.waterLog);
+        state.waterLog.liters = Math.max(0, Math.min(10, Math.round((state.waterLog.liters + delta) * 100) / 100));
+        saveState();
+        renderRoutineBar();
+        if (delta > 0 && state.waterLog.liters >= (state.profile.waterLiters || 2.5)) {
+          showToast("Günlük su hedefine ulaştın!");
+        }
+        return;
+      }
+
+      const unskipBtn = e.target.closest("[data-unskip-meal]");
+      if (unskipBtn) {
+        const slot = unskipBtn.dataset.unskipMeal;
+        state.profile.skipMeals = (state.profile.skipMeals || []).filter((s) => s !== slot);
+        if (state.profile.skipMeals.length === 0 && state.profile.eatingWindow === "12:00 – 20:00") {
+          state.profile.eatingWindow = "";
+        }
+        const rebuilt = window.SofraEngine.generateFullPlan(
+          state.profile,
+          state.pantryIds,
+          state.customPrices,
+          state.logs,
+          state.extraCart
+        );
+        state.planDays = rebuilt.planDays;
+        state.market = rebuilt.market;
+        state.logs = rebuilt.logs;
+        saveState();
+        renderAll();
+        showToast(`${window.MEAL_LABELS[slot] || slot} öğünü tekrar açıldı.`);
+        return;
+      }
+
+      const clearRoutineBtn = e.target.closest("[data-clear-routine]");
+      if (clearRoutineBtn) {
+        const key = clearRoutineBtn.dataset.clearRoutine;
+        if (key === "servings") state.profile.servings = 1;
+        else if (key === "eatingWindow") state.profile.eatingWindow = "";
+        else if (key === "dinnerLightOnly") state.profile.dinnerLightOnly = false;
+        else if (key === "quickLunch") state.profile.quickLunch = false;
+        else if (key === "noSugar") state.profile.noSugar = false;
+        else if (key === "workoutDays") state.profile.workoutDays = [];
+
+        const rebuilt = window.SofraEngine.generateFullPlan(
+          state.profile,
+          state.pantryIds,
+          state.customPrices,
+          state.logs,
+          state.extraCart
+        );
+        state.planDays = rebuilt.planDays;
+        state.market = rebuilt.market;
+        state.logs = rebuilt.logs;
+        saveState();
+        renderAll();
+        showToast("Düzen kuralı kaldırıldı, plan güncellendi.");
+        return;
+      }
+
+      const remHabitBtn = e.target.closest("[data-remove-habit]");
+      if (remHabitBtn) {
+        const idx = parseInt(remHabitBtn.dataset.removeHabit, 10);
+        if (Array.isArray(state.profile.habits) && idx >= 0 && idx < state.profile.habits.length) {
+          state.profile.habits.splice(idx, 1);
+          saveState();
+          renderRoutineBar();
+          showToast("Alışkanlık notu kaldırıldı.");
+        }
+        return;
+      }
+
       const remDisliked = e.target.closest("[data-remove-disliked]");
       if (remDisliked) {
         const id = remDisliked.dataset.removeDisliked;
@@ -5193,8 +5903,9 @@ window.SofraEngine = (function () {
 
     document.getElementById("btn-copy-list").addEventListener("click", () => {
       const toBuy = state.market.items.filter((i) => !i.inPantry);
+      const servTxt = state.profile.servings > 1 ? ` · ${state.profile.servings} Kişilik` : "";
       const lines = [
-        `Sofra Alışveriş Listesi (${state.profile.days} Günlük · Tahmini ${state.market.totalActive} TL)`,
+        `Sofra Alışveriş Listesi (${state.profile.days} Günlük${servTxt} · Tahmini ${state.market.totalActive} TL)`,
         ""
       ];
       window.MARKET_AISLES.forEach((aisle) => {
