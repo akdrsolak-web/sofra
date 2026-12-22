@@ -1850,10 +1850,10 @@ button, input, select, textarea {
 
           <div class="suggestion-strip" id="quick-chips">
             <button type="button" class="suggest-chip" data-cmd="Bütçemi 1100 TL yap">Bütçem 1100 TL</button>
+            <button type="button" class="suggest-chip" data-cmd="Lor peyniri sevmiyorum">Lor peyniri sevmiyorum</button>
             <button type="button" class="suggest-chip" data-cmd="Bugün akşam dışarıda yiyeceğim">Akşam dışarıdayım</button>
             <button type="button" class="suggest-chip" data-cmd="Bugün çok yorgunum 5 dakikalık yemek ver">Bugün yorgunum (5 dk)</button>
             <button type="button" class="suggest-chip" data-cmd="Evde tavuk, kabak ve yoğurt var">Evde tavuk ve kabak var</button>
-            <button type="button" class="suggest-chip" data-cmd="Balık sevmiyorum planı güncelle">Balık istemiyorum</button>
           </div>
 
           <div id="manager-reply" class="manager-response hidden"></div>
@@ -1945,7 +1945,7 @@ button, input, select, textarea {
               </div>
 
               <div class="field">
-                <label>Hariç Tutulanlar</label>
+                <label>Hariç Tutulanlar (Alerji ve Sevmediklerim)</label>
                 <div class="allergen-row" id="allergen-pills">
                   <label class="check-chip"><input type="checkbox" value="sut" /> Süt Ürünleri</label>
                   <label class="check-chip"><input type="checkbox" value="yumurta" /> Yumurta</label>
@@ -1953,6 +1953,7 @@ button, input, select, textarea {
                   <label class="check-chip"><input type="checkbox" value="balik" /> Balık</label>
                   <label class="check-chip"><input type="checkbox" value="kuruyemis" /> Kuruyemiş</label>
                 </div>
+                <div class="allergen-row" id="disliked-items-chips" style="margin-top:6px"></div>
               </div>
 
               <div style="display:flex;justify-content:flex-end;margin-top:4px">
@@ -2669,6 +2670,104 @@ window.RECIPES = [
     ],
     youtubeQuery: "hindi fümeli fit lavaş kahvaltı"
   },
+  {
+    id: "kah_klasik_turk_tabagi",
+    name: "Klasik Türk Fit Kahvaltı Tabağı (Haşlama + Beyaz Peynir)",
+    mealType: "kahvalti",
+    prepMin: 8,
+    isQuick: true,
+    tier: "ekonomik",
+    kcal: 375,
+    protein: 23,
+    carb: 24,
+    fat: 20,
+    dietTags: ["dengeli", "kilo-verme", "kas-yapma", "dusuk-karb", "vejetaryen"],
+    allergens: ["yumurta", "sut", "gluten"],
+    sharedGroup: "yumurta-domates-peynir",
+    ingredients: [
+      { itemId: "yumurta", amount: 2 },
+      { itemId: "beyaz_peynir", amount: 50 },
+      { itemId: "zeytin", amount: 30 },
+      { itemId: "domates", amount: 120 },
+      { itemId: "salatalik", amount: 100 },
+      { itemId: "tam_bugday_ekmek", amount: 35 }
+    ],
+    steps: [
+      { text: "Yumurtaları 6-7 dk kayısı kıvamında haşlayın.", seconds: 420 },
+      { text: "Beyaz peynir, 5-6 zeytin, söğüş domates-salatalık ve 1 dilim tam buğday ekmekle tabağınızı hazırlayın.", seconds: 90 }
+    ],
+    videoHook: "Özel malzemeye gerek yok: Klasik Türk kahvaltısı doğru porsiyonla 375 kcal!",
+    videoScript: [
+      "0-5 sn: Kayısı yumurta ikiye bölünür, yanına beyaz peynir ve zeytin dizilir.",
+      "5-20 sn: Söğüş domates, salatalık, 1 dilim tam buğday ekmek — 23g protein."
+    ],
+    youtubeQuery: "klasik türk kahvaltısı diyet tabağı"
+  },
+  {
+    id: "kah_sade_menemen",
+    name: "Kaşarlı & Biberli Klasik Fit Menemen",
+    mealType: "kahvalti",
+    prepMin: 10,
+    isQuick: true,
+    tier: "ekonomik",
+    kcal: 385,
+    protein: 22,
+    carb: 24,
+    fat: 22,
+    dietTags: ["dengeli", "kilo-verme", "kas-yapma", "vejetaryen"],
+    allergens: ["yumurta", "sut", "gluten"],
+    sharedGroup: "yumurta-domates-peynir",
+    ingredients: [
+      { itemId: "yumurta", amount: 2 },
+      { itemId: "kasar_peyniri", amount: 35 },
+      { itemId: "domates", amount: 160 },
+      { itemId: "biber", amount: 60 },
+      { itemId: "zeytinyagi", amount: 10 },
+      { itemId: "tam_bugday_ekmek", amount: 35 }
+    ],
+    steps: [
+      { text: "Biberleri 1 tatlı kaşığı zeytinyağında 2 dk soteleyip doğranmış domatesleri ekleyin.", seconds: 240 },
+      { text: "Yumurtaları kırıp 2 dk pişirin, ocağı kapatırken rendelenmiş kaşarı ekleyip eritin.", seconds: 150 }
+    ],
+    videoHook: "Lor peyniri sevmeyenlere: Az yağlı, uzayan kaşarlı 385 kalorilik klasik menemen!",
+    videoScript: [
+      "0-5 sn: Tavada uzayan kaşarlı menemen görüntüsü.",
+      "5-22 sn: 1 tatlı kaşığı yağ + biber + domates + 2 yumurta + 35g kaşar."
+    ],
+    youtubeQuery: "diyet kaşarlı menemen tarifi"
+  },
+  {
+    id: "kah_mantarli_omlet",
+    name: "Mantarlı & Biberli Tavada Omlet",
+    mealType: "kahvalti",
+    prepMin: 10,
+    isQuick: true,
+    tier: "ekonomik",
+    kcal: 335,
+    protein: 21,
+    carb: 14,
+    fat: 21,
+    dietTags: ["dengeli", "kilo-verme", "kas-yapma", "dusuk-karb", "vejetaryen", "glutensiz"],
+    allergens: ["yumurta"],
+    sharedGroup: "tavuk-ispanak",
+    ingredients: [
+      { itemId: "yumurta", amount: 2 },
+      { itemId: "mantar", amount: 90 },
+      { itemId: "biber", amount: 60 },
+      { itemId: "maydanoz", amount: 20 },
+      { itemId: "zeytinyagi", amount: 10 }
+    ],
+    steps: [
+      { text: "Dilimlenmiş mantar ve biberleri yüksek ateşte 4 dk suyunu salıp çekene kadar soteleyin.", seconds: 240 },
+      { text: "Çırpılmış yumurta ve maydanozu döküp 3 dk pişirin.", seconds: 180 }
+    ],
+    videoHook: "Peynirsiz, glutensiz ve 10 dakikada hazır: Mantarlı fit omlet!",
+    videoScript: [
+      "0-5 sn: Tavada kavrulan mantar ve yeşil biberler.",
+      "5-20 sn: Çırpılmış yumurta dökülür, 335 kcal ve 21g protein."
+    ],
+    youtubeQuery: "mantarlı biberli fit omlet"
+  },
 
   // ==================== ÖĞLE YEMEKLERİ ====================
   {
@@ -3081,6 +3180,38 @@ window.RECIPES = [
     youtubeQuery: "5 dakikada pratik diyet akşam yemeği"
   },
   {
+    id: "aks_pratik_peynirli_omlet",
+    name: "5 Dakikada Beyaz Peynirli & Yeşillikli Fit Omlet",
+    mealType: "aksam",
+    prepMin: 5,
+    isQuick: true,
+    tier: "ekonomik",
+    kcal: 345,
+    protein: 23,
+    carb: 14,
+    fat: 21,
+    dietTags: ["dengeli", "kilo-verme", "kas-yapma", "dusuk-karb", "vejetaryen", "glutensiz"],
+    allergens: ["yumurta", "sut"],
+    sharedGroup: "yumurta-domates-peynir",
+    ingredients: [
+      { itemId: "yumurta", amount: 2 },
+      { itemId: "beyaz_peynir", amount: 50 },
+      { itemId: "domates", amount: 120 },
+      { itemId: "roka", amount: 50 },
+      { itemId: "zeytinyagi", amount: 8 }
+    ],
+    steps: [
+      { text: "Yumurtaları beyaz peynirle çırpıp yağsız tavada 3 dk pişirin.", seconds: 180 },
+      { text: "Yanına domates ve roka salatasıyla servis edin.", seconds: 60 }
+    ],
+    videoHook: "Yorgun akşamların 5 dakikalık kurtarıcısı: Beyaz peynirli omlet ve roka!",
+    videoScript: [
+      "0-5 sn: 2 yumurta + beyaz peynir tavaya dökülür.",
+      "5-20 sn: Roka ve domatesle servis — 345 kcal, 23g protein."
+    ],
+    youtubeQuery: "beyaz peynirli pratik diyet akşam omleti"
+  },
+  {
     id: "aks_tavuk_but_sebze",
     name: "Fırında Baharatlı Tavuk & Biber Tepsisi",
     mealType: "aksam",
@@ -3334,29 +3465,48 @@ window.SofraEngine = (function () {
     return profile.marketBand === "std" ? item.priceStd : item.priceEco;
   }
 
+  function normalizeTr(str) {
+    return String(str || "")
+      .toLocaleLowerCase("tr-TR")
+      .replace(/ı/g, "i")
+      .replace(/ğ/g, "g")
+      .replace(/ü/g, "u")
+      .replace(/ş/g, "s")
+      .replace(/ö/g, "o")
+      .replace(/ç/g, "c");
+  }
+
   function filterRecipes(mealType, profile, opts = {}) {
     const allergies = profile.allergens || [];
+    const disliked = profile.dislikedItems || [];
     const maxPrep = opts.forceQuick ? 10 : (profile.maxPrepMin || 30);
     const diet = profile.dietType || "dengeli";
+
+    const hasForbidden = (r) =>
+      allergies.some((a) => r.allergens.includes(a)) ||
+      disliked.some((itemId) => r.ingredients.some((ing) => ing.itemId === itemId));
 
     let candidates = window.RECIPES.filter((r) => {
       if (r.mealType !== mealType) return false;
       if (r.prepMin > maxPrep) return false;
       if (opts.forceQuick && !r.isQuick) return false;
       if (opts.economicOnly && r.tier === "premium") return false;
-      if (allergies.some((a) => r.allergens.includes(a))) return false;
+      if (hasForbidden(r)) return false;
       if (diet !== "dengeli" && !r.dietTags.includes(diet)) return false;
       return true;
     });
 
-    // Kısıt çok dar gelirse süre veya diyet filtresini yumuşat ama alerjiyi ASLA bozma
+    // Kısıt çok dar gelirse süre veya diyet filtresini yumuşat ama alerji ve sevmediği malzemeyi ASLA bozma
     if (candidates.length === 0) {
       candidates = window.RECIPES.filter((r) => {
         if (r.mealType !== mealType) return false;
-        if (allergies.some((a) => r.allergens.includes(a))) return false;
+        if (hasForbidden(r)) return false;
         if (opts.forceQuick && r.prepMin > 12) return false;
         return true;
       });
+    }
+    if (candidates.length === 0) {
+      candidates = window.RECIPES.filter((r) => r.mealType === mealType && !hasForbidden(r));
     }
     if (candidates.length === 0) {
       candidates = window.RECIPES.filter((r) => r.mealType === mealType);
@@ -3825,32 +3975,179 @@ window.SofraEngine = (function () {
       actions.push(`Ev kilerine ${foundItems.join(", ")} eklendi ve alışveriş faturasından düşüldü (Yeni toplam: ${nextState.market.totalActive} TL).`);
     }
 
-    // 5. Diyet veya alerji değişikliği
+    // 5. Diyet, alerji veya malzeme bazlı "sevmiyorum / istemiyorum / çıkar" algılayıcısı
+    const norm = normalizeTr(rawText);
+    if (!Array.isArray(nextState.profile.dislikedItems)) nextState.profile.dislikedItems = [];
+    if (!Array.isArray(nextState.profile.allergens)) nextState.profile.allergens = [];
+
     let profileChanged = false;
-    if (text.includes("vejetaryen")) {
+    if (norm.includes("vejetaryen")) {
       nextState.profile.dietType = "vejetaryen";
       profileChanged = true;
-    } else if (text.includes("düşük karb") || text.includes("dusuk karb") || text.includes("keto")) {
+    } else if (norm.includes("dusuk karb") || norm.includes("keto")) {
       nextState.profile.dietType = "dusuk-karb";
       profileChanged = true;
-    } else if (text.includes("kas")) {
+    } else if (norm.includes("kas yap") || norm.includes("yuksek protein")) {
       nextState.profile.dietType = "kas-yapma";
       profileChanged = true;
-    }
-    if (text.includes("süt alerji") || text.includes("laktoz") || text.includes("süt istemiyorum")) {
-      if (!nextState.profile.allergens.includes("sut")) nextState.profile.allergens.push("sut");
+    } else if (norm.includes("kilo ver")) {
+      nextState.profile.dietType = "kilo-verme";
       profileChanged = true;
     }
-    if (text.includes("balık sevmiyorum") || text.includes("balik sevmiyorum") || text.includes("balık istem")) {
-      if (!nextState.profile.allergens.includes("balik")) nextState.profile.allergens.push("balik");
-      profileChanged = true;
+
+    const negativeTriggers = [
+      "sevmiyorum", "sevmem", "istemiyorum", "istemem", "olmasin",
+      "yemiyorum", "yemem", "yiyemem", "cikar", "cikart", "koyma",
+      "olmasa", "haric", "alerji", "dokunuyor", "nefret", "kaldir"
+    ];
+    const allowTriggers = ["tekrar ekle", "geri al", "yiyebilirim", "seviyorum", "olabilir", "geri ekle"];
+    const isNegative = negativeTriggers.some((w) => norm.includes(w));
+    const isAllowBack = allowTriggers.some((w) => norm.includes(w));
+
+    const itemAliases = [
+      { keys: ["lor peynir", "lor"], items: ["lor_peyniri"] },
+      { keys: ["beyaz peynir"], items: ["beyaz_peynir"] },
+      { keys: ["kasar"], items: ["kasar_peyniri"] },
+      { keys: ["peynir"], items: ["lor_peyniri", "beyaz_peynir", "kasar_peyniri"] },
+      { keys: ["ton balig", "ton bal"], items: ["ton_baligi"] },
+      { keys: ["somon"], items: ["somon"] },
+      { keys: ["uskumru"], items: ["uskumru"] },
+      { keys: ["avokado"], items: ["avokado"] },
+      { keys: ["ispanak"], items: ["ispanak"] },
+      { keys: ["brokoli"], items: ["brokoli"] },
+      { keys: ["kabak"], items: ["kabak"] },
+      { keys: ["mantar"], items: ["mantar"] },
+      { keys: ["tavuk"], items: ["tavuk_gogus", "tavuk_but"] },
+      { keys: ["kiyma", "dana"], items: ["dana_kiyma"] },
+      { keys: ["hindi"], items: ["hindi_fume"] },
+      { keys: ["yulaf"], items: ["yulaf"] },
+      { keys: ["bulgur"], items: ["bulgur"] },
+      { keys: ["mercimek"], items: ["kirmizi_mercimek", "yesil_mercimek"] },
+      { keys: ["nohut"], items: ["nohut"] },
+      { keys: ["kefir"], items: ["kefir"] },
+      { keys: ["yogurt"], items: ["yogurt", "suzme_yogurt"] },
+      { keys: ["ceviz"], items: ["ceviz"] },
+      { keys: ["badem"], items: ["badem"] },
+      { keys: ["leblebi"], items: ["leblebi"] },
+      { keys: ["fistik ezme"], items: ["fistik_ezmesi"] },
+      { keys: ["muz"], items: ["muz"] },
+      { keys: ["elma"], items: ["elma"] },
+      { keys: ["lavas"], items: ["lavas"] },
+      { keys: ["roka"], items: ["roka", "marul_roka"] },
+      { keys: ["marul"], items: ["marul_roka"] },
+      { keys: ["maydanoz"], items: ["maydanoz"] },
+      { keys: ["sogan"], items: ["sogan"] },
+      { keys: ["domates"], items: ["domates"] },
+      { keys: ["salatalik"], items: ["salatalik"] },
+      { keys: ["biber"], items: ["biber"] }
+    ];
+
+    const allergenAliases = [
+      { keys: ["sut urun", "laktoz", "sut icm", "sut sev", "sut istem", "sut olmas"], allergen: "sut", label: "Süt Ürünleri" },
+      { keys: ["balik"], allergen: "balik", label: "Balık" },
+      { keys: ["yumurta"], allergen: "yumurta", label: "Yumurta" },
+      { keys: ["gluten", "ekmek"], allergen: "gluten", label: "Gluten" },
+      { keys: ["kuruyemis"], allergen: "kuruyemis", label: "Kuruyemiş" }
+    ];
+
+    const matchedDislikedNames = [];
+    const matchedRestoredNames = [];
+
+    if (isNegative || isAllowBack) {
+      // 5a. Önce spesifik malzeme takma adlarını tara ("lor peyniri" -> sadece lor, "peynir" geneli değil!)
+      let specificCheeseMatched = false;
+      for (const entry of itemAliases) {
+        if (entry.keys.includes("peynir") && specificCheeseMatched) continue;
+        if (entry.keys.some((k) => norm.includes(k))) {
+          if (entry.keys.includes("lor") || entry.keys.includes("beyaz peynir") || entry.keys.includes("kasar")) {
+            specificCheeseMatched = true;
+          }
+          for (const itemId of entry.items) {
+            const label = window.MARKET_ITEMS[itemId]?.name || itemId;
+            if (isAllowBack) {
+              const idx = nextState.profile.dislikedItems.indexOf(itemId);
+              if (idx >= 0) {
+                nextState.profile.dislikedItems.splice(idx, 1);
+                matchedRestoredNames.push(label);
+                profileChanged = true;
+              }
+            } else {
+              if (!nextState.profile.dislikedItems.includes(itemId)) {
+                nextState.profile.dislikedItems.push(itemId);
+                matchedDislikedNames.push(label);
+                profileChanged = true;
+              } else if (!matchedDislikedNames.includes(label)) {
+                matchedDislikedNames.push(label);
+                profileChanged = true;
+              }
+              if (Array.isArray(nextState.extraCart)) {
+                nextState.extraCart = nextState.extraCart.filter((e) => e.itemId !== itemId);
+              }
+            }
+          }
+        }
+      }
+
+      // 5b. Alerjen / genel grup kontrolü (ör. "balık sevmiyorum", "ton balığı" değilse genel balık)
+      for (const al of allergenAliases) {
+        if (al.allergen === "balik" && norm.includes("ton")) continue;
+        if (al.keys.some((k) => norm.includes(k))) {
+          if (isAllowBack) {
+            const idx = nextState.profile.allergens.indexOf(al.allergen);
+            if (idx >= 0) {
+              nextState.profile.allergens.splice(idx, 1);
+              matchedRestoredNames.push(al.label);
+              profileChanged = true;
+            }
+          } else {
+            if (!nextState.profile.allergens.includes(al.allergen)) {
+              nextState.profile.allergens.push(al.allergen);
+            }
+            if (!matchedDislikedNames.includes(al.label)) matchedDislikedNames.push(al.label);
+            profileChanged = true;
+          }
+        }
+      }
+
+      // 5c. Katalogdaki diğer tüm ürün adlarını tara (tam ad veya >=5 harfli kök eşleşme)
+      if (!matchedDislikedNames.length && !matchedRestoredNames.length) {
+        for (const [id, item] of Object.entries(window.MARKET_ITEMS)) {
+          const baseName = normalizeTr(item.name.split("(")[0].trim());
+          if (baseName.length >= 4 && norm.includes(baseName)) {
+            if (isAllowBack) {
+              const idx = nextState.profile.dislikedItems.indexOf(id);
+              if (idx >= 0) {
+                nextState.profile.dislikedItems.splice(idx, 1);
+                matchedRestoredNames.push(item.name);
+                profileChanged = true;
+              }
+            } else {
+              if (!nextState.profile.dislikedItems.includes(id)) {
+                nextState.profile.dislikedItems.push(id);
+              }
+              matchedDislikedNames.push(item.name);
+              if (Array.isArray(nextState.extraCart)) {
+                nextState.extraCart = nextState.extraCart.filter((e) => e.itemId !== id);
+              }
+              profileChanged = true;
+            }
+          }
+        }
+      }
     }
+
     if (profileChanged) {
       const rebuilt = generateFullPlan(nextState.profile, nextState.pantryIds, nextState.customPrices, nextState.logs, nextState.extraCart);
       nextState.planDays = rebuilt.planDays;
       nextState.market = rebuilt.market;
       nextState.logs = rebuilt.logs;
-      actions.push("Diyet ve alerji tercihlerin güncellendi; öğünler, tarifler ve alışveriş listesi yenilendi.");
+      if (matchedDislikedNames.length > 0) {
+        actions.push(`${matchedDislikedNames.join(", ")} hariç tutulanlara eklendi; bu malzemeyi içeren tüm öğünler çıkarılıp yeni diyet, tarif ve alışveriş listesi oluşturuldu.`);
+      } else if (matchedRestoredNames.length > 0) {
+        actions.push(`${matchedRestoredNames.join(", ")} tekrar planına dahil edildi ve öğünlerin güncellendi.`);
+      } else {
+        actions.push("Diyet ve tercihlerin güncellendi; öğünler, tarifler ve alışveriş listesi yenilendi.");
+      }
     }
 
     if (actions.length === 0) {
@@ -3897,7 +4194,8 @@ window.SofraEngine = (function () {
     budgetTl: 1350,
     marketBand: "eco",
     maxPrepMin: 25,
-    allergens: []
+    allergens: [],
+    dislikedItems: []
   };
 
   // Başlangıç ev ihtiyaçları (Google Keep aktif listesindeki Süt dahil)
@@ -4267,6 +4565,17 @@ window.SofraEngine = (function () {
     document.querySelectorAll("#allergen-pills input").forEach((chk) => {
       chk.checked = (state.profile.allergens || []).includes(chk.value);
     });
+
+    const dislikedBox = document.getElementById("disliked-items-chips");
+    if (dislikedBox) {
+      const disliked = state.profile.dislikedItems || [];
+      dislikedBox.innerHTML = disliked
+        .map((id) => {
+          const name = window.MARKET_ITEMS[id]?.name || id;
+          return `<button type="button" class="tag tag-terracotta" style="border:none;cursor:pointer" data-remove-disliked="${id}" title="Hariç tutulanlardan kaldır">${escapeHtml(name)} ×</button>`;
+        })
+        .join("");
+    }
   }
 
   function renderDietPool() {
@@ -4908,7 +5217,8 @@ window.SofraEngine = (function () {
         budgetTl: parseInt(document.getElementById("inp-budget").value, 10) || 1350,
         marketBand: document.getElementById("inp-band").value,
         maxPrepMin: parseInt(document.getElementById("inp-prep").value, 10) || 25,
-        allergens
+        allergens,
+        dislikedItems: state.profile.dislikedItems || []
       };
 
       const rebuilt = window.SofraEngine.generateFullPlan(
@@ -5121,6 +5431,26 @@ window.SofraEngine = (function () {
       const qtyBtn = e.target.closest("[data-qty-delta]");
       if (qtyBtn) {
         updateExtraCartQty(qtyBtn.dataset.qtyItem, parseInt(qtyBtn.dataset.qtyDelta, 10));
+        return;
+      }
+
+      const remDisliked = e.target.closest("[data-remove-disliked]");
+      if (remDisliked) {
+        const id = remDisliked.dataset.removeDisliked;
+        state.profile.dislikedItems = (state.profile.dislikedItems || []).filter((x) => x !== id);
+        const rebuilt = window.SofraEngine.generateFullPlan(
+          state.profile,
+          state.pantryIds,
+          state.customPrices,
+          state.logs,
+          state.extraCart
+        );
+        state.planDays = rebuilt.planDays;
+        state.market = rebuilt.market;
+        state.logs = rebuilt.logs;
+        saveState();
+        renderAll();
+        showToast(`${window.MARKET_ITEMS[id]?.name || "Ürün"} tekrar planına dahil edildi.`);
         return;
       }
 
