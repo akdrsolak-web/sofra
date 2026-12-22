@@ -3682,13 +3682,69 @@ window.SofraEngine = (function () {
       routineNotes.push("14:10 yeme penceresi (10:00–20:00) ayarlandı.");
     }
 
-    if (norm.includes("kahvalti etmiyorum") || norm.includes("kahvaltisiz") || norm.includes("kahvalti yok") || norm.includes("kahvalti istem")) {
-      if (!nextState.profile.skipMeals.includes("kahvalti")) nextState.profile.skipMeals.push("kahvalti");
-      if (!nextState.profile.eatingWindow) nextState.profile.eatingWindow = "12:00 – 20:00";
+    const lateStopRegex = /(?:aksam\s*)?(18|19|20|21|7|8|9)(?::00)?(?:'?d[ea]n|.?dan|.?den)?\s*sonra\s*(?:yem\w*|yemek|bir sey|bise)/;
+    const lateStopMatch = norm.match(lateStopRegex);
+    if (lateStopMatch) {
+      let hr = parseInt(lateStopMatch[1], 10);
+      if (hr <= 10) hr += 12;
+      nextState.profile.eatingWindow = nextState.profile.skipMeals.includes("kahvalti")
+        ? `12:00 – ${hr}:00`
+        : `08:00 – ${hr}:00`;
       profileChanged = true;
-      routineNotes.push("Kahvaltı öğünü kapatıldı ve malzemeleri alışveriş listesinden çıkarıldı.");
+      routineNotes.push(`Yeme penceresi akşam ${hr}:00 bitişli olarak ayarlandı.`);
     }
-    if (norm.includes("ara ogun istem") || norm.includes("ara ogunsuz") || norm.includes("ara ogun yok") || norm.includes("3 ogun") || norm.includes("uc ogun")) {
+
+    // Tüm öğünler için esnek Türkçe kapatma/açma algılayıcı (kahvaltı, öğle, akşam, ara öğün)
+    const mealSkipNegRegex = /(?:istemiy\w*|istemem|yemiy\w*|yemem|etmiy\w*|etmem|yapmiy\w*|yapmam|olmasin|olmasa|yok\b|cikar\w*|kaldir\w*|kapat\w*|atla\w*|iptal|sil\w*|gerek yok|koyma\w*|ekleme\w*|tuketmiy\w*|almiy\w*)/;
+    const mealOpenPosRegex = /(?:tekrar ac|geri ac|geri al|geri ekle|tekrar ekle|geri gelsin|tekrar olsun|\bac\b|\bekle\b|olsun\b|istiyorum|istiyom)/;
+    const mealDefs = [
+      { slot: "kahvalti", label: "Kahvaltı", pat: /\b(?:kahvalti\w*|sabah\s*(?:yeme\w*|ogunu?))\b/, suf: /\bkahvaltisiz\b/ },
+      { slot: "ogle", label: "Öğle yemeği", pat: /\b(?:ogle\w*\s*(?:yeme\w*|ogunu?)?|oglen\w*)\b/, suf: /\b(?:oglesiz|oglensiz)\b/ },
+      { slot: "aksam", label: "Akşam yemeği", pat: /\b(?:aksam\w*\s*(?:yeme\w*|ogunu?)|aksamlari|aksami)\b/, suf: /\baksamsiz\b/ },
+      { slot: "ara", label: "Ara öğün", pat: /\b(?:ara\s*ogun\w*|atistirma\w*)\b/, suf: /\bara\s*ogunsuz\b/ }
+    ];
+
+    const mealClauses = norm
+      .replace(new RegExp(lateStopRegex.source, "g"), "")
+      .replace(/\b(?:aksamlar|aksam)\s*(?:hafif|az|corba)\w*/g, "")
+      .replace(/\b(?:oglen|ogle)\s*(?:isteyim|pratik|ofiste)\w*/g, "")
+      .split(/[,.;!\n]+/)
+      .map((c) => c.trim())
+      .filter(Boolean);
+
+    const skippedNow = [];
+    const openedNow = [];
+    for (const clause of mealClauses) {
+      if (clause.includes("disari") || clause.includes("kacamak") || clause.includes("bozuldu")) continue;
+      const hasNeg = mealSkipNegRegex.test(clause);
+      const hasPos = !hasNeg && mealOpenPosRegex.test(clause);
+      for (const md of mealDefs) {
+        const directSuffix = md.suf.test(clause);
+        const mentionsMeal = md.pat.test(clause);
+        if (directSuffix || (mentionsMeal && hasNeg)) {
+          if (!nextState.profile.skipMeals.includes(md.slot)) {
+            nextState.profile.skipMeals.push(md.slot);
+          }
+          if (md.slot === "kahvalti" && !nextState.profile.eatingWindow) {
+            nextState.profile.eatingWindow = "12:00 – 20:00";
+          }
+          if (!skippedNow.includes(md.label)) skippedNow.push(md.label);
+          profileChanged = true;
+        } else if (mentionsMeal && hasPos && nextState.profile.skipMeals.includes(md.slot)) {
+          nextState.profile.skipMeals = nextState.profile.skipMeals.filter((s) => s !== md.slot);
+          if (!openedNow.includes(md.label)) openedNow.push(md.label);
+          profileChanged = true;
+        }
+      }
+    }
+    if (skippedNow.length > 0) {
+      routineNotes.push(`${skippedNow.join(", ")} planından kapatıldı ve malzemeleri alışveriş listesinden çıkarıldı.`);
+    }
+    if (openedNow.length > 0) {
+      routineNotes.push(`${openedNow.join(", ")} tekrar planına açıldı.`);
+    }
+
+    if (norm.includes("3 ogun") || norm.includes("uc ogun")) {
       if (!nextState.profile.skipMeals.includes("ara")) nextState.profile.skipMeals.push("ara");
       profileChanged = true;
       routineNotes.push("Ara öğünler kapatıldı (3 ana öğün düzeni).");
@@ -3704,17 +3760,6 @@ window.SofraEngine = (function () {
       nextState.profile.eatingWindow = "";
       profileChanged = true;
       routineNotes.push("Tüm öğünler (Kahvaltı, Öğle, Akşam, Ara) tekrar açıldı.");
-    }
-
-    const lateStopMatch = norm.match(/(?:aksam\s*)?(18|19|20|21|7|8|9)(?::00)?(?:'?d[ea]n|.?dan|.?den)?\s*sonra\s*(?:yem|yemek|bir sey|bise)/);
-    if (lateStopMatch) {
-      let hr = parseInt(lateStopMatch[1], 10);
-      if (hr <= 10) hr += 12;
-      nextState.profile.eatingWindow = nextState.profile.skipMeals.includes("kahvalti")
-        ? `12:00 – ${hr}:00`
-        : `08:00 – ${hr}:00`;
-      profileChanged = true;
-      routineNotes.push(`Yeme penceresi akşam ${hr}:00 bitişli olarak ayarlandı.`);
     }
 
     // 5.2 Kişi Sayısı (Eşimle / 2 kişilik / 3 kişilik)
@@ -3850,16 +3895,16 @@ window.SofraEngine = (function () {
     }
 
     const negativeTriggers = [
-      "sevmiyorum", "sevmem", "istemiyorum", "istemem", "olmasin",
-      "yemiyorum", "yemem", "yiyemem", "cikar", "cikart", "koyma",
-      "olmasa", "haric", "alerji", "dokunuyor", "nefret", "kaldir"
+      "sevmiyorum", "sevmiyom", "sevmem", "istemiyorum", "istemiyom", "istemem", "olmasin",
+      "yemiyorum", "yemiyom", "yemem", "yiyemem", "icmiyorum", "icmiyom", "icmem",
+      "cikar", "cikart", "koyma", "olmasa", "haric", "alerji", "dokunuyor", "nefret", "kaldir"
     ];
-    const allowTriggers = ["tekrar ekle", "geri al", "yiyebilirim", "seviyorum", "olabilir", "geri ekle"];
+    const allowTriggers = ["tekrar ekle", "geri al", "yiyebilirim", "seviyorum", "seviyom", "olabilir", "geri ekle"];
 
     // Yeme penceresi, öğün kapatma ve alışkanlık ifadelerini malzeme hariç tutma analizinden ayır
     const exclusionClauses = norm
-      .replace(/(?:aksam\s*)?(?:18|19|20|21|7|8|9)(?::00)?(?:'?d[ea]n|.?dan|.?den)?\s*sonra\s*(?:yemiyorum|yemem|yemek|bir sey|bise)/g, "")
-      .replace(/\b(?:kahvalti|ara ogun|gece)\s*(?:etmiyorum|istemiyorum|istemem|yok|olmasin|yemiyorum|yemem)\b/g, "")
+      .replace(/(?:aksam\s*)?(?:18|19|20|21|7|8|9)(?::00)?(?:'?d[ea]n|.?dan|.?den)?\s*sonra\s*(?:yem\w*|yemek|bir sey|bise)/g, "")
+      .replace(/\b(?:kahvalti\w*|ogle\w*\s*(?:yeme\w*|ogunu?)?|oglen\w*|aksam\w*\s*(?:yeme\w*|ogunu?)|ara\s*ogun\w*|gece)\s*(?:etmiy\w*|istemiy\w*|istemem|yok|olmasin|yemiy\w*|yemem|cikar\w*|kaldir\w*|kapat\w*|atla\w*|iptal|koyma\w*)\b/g, "")
       .split(/[,.;!\n]+/)
       .map((c) => c.trim())
       .filter(Boolean);
