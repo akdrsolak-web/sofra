@@ -1482,6 +1482,101 @@ button, input, select, textarea {
   flex-wrap: wrap;
 }
 
+/* ==================== CATEGORY SUBTABS (Keep-style) ==================== */
+.subtab-strip {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+  margin: 0 0 16px;
+  padding-bottom: 0;
+  scrollbar-width: none;
+}
+.subtab-strip::-webkit-scrollbar {
+  display: none;
+}
+
+.subtab-btn {
+  position: relative;
+  border: none;
+  background: transparent;
+  color: var(--ink-secondary);
+  padding: 9px 12px 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  transition: color 140ms ease, border-color 140ms ease;
+}
+
+.subtab-btn:hover {
+  color: var(--ink);
+}
+
+.subtab-btn.active {
+  color: var(--ink);
+  font-weight: 600;
+  border-bottom-color: var(--ink);
+}
+
+.subtab-btn.is-empty {
+  color: var(--ink-muted);
+  opacity: 0.72;
+}
+.subtab-btn.is-empty.active {
+  opacity: 1;
+  color: var(--ink);
+}
+
+.subtab-count {
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--surface-muted);
+  color: var(--ink-muted);
+}
+
+.subtab-btn.active .subtab-count {
+  background: var(--botanical-soft);
+  color: var(--botanical);
+}
+
+.pantry-group {
+  margin-bottom: 18px;
+}
+
+.pantry-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px 8px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--divider);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.empty-aisle-box {
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px 20px;
+  text-align: center;
+  background: var(--surface-subtle);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
 /* ==================== MOBILE FLOATING DOCK (@ibelick) ==================== */
 .floating-dock {
   display: none;
@@ -1919,15 +2014,15 @@ button, input, select, textarea {
                     placeholder="Listeye ürün ekle (örn. Süt, Tuvalet kağıdı, Avokado, Çilek veya yeni bir ürün)..."
                     autocomplete="off"
                   />
-                  <select id="quick-add-aisle" aria-label="Reyon seç">
+                  <select id="quick-add-aisle" aria-label="Kategori seç">
                     <option value="manav">Manav</option>
-                    <option value="kasap">Kasap</option>
-                    <option value="sut">Süt &amp; Kahvaltılık</option>
+                    <option value="sarkuteri">Şarküteri</option>
                     <option value="firin">Fırın</option>
-                    <option value="bakliyat">Bakliyat</option>
-                    <option value="temel" selected>Temel Gıda</option>
+                    <option value="diger_gidalar" selected>Diğer Gıdalar</option>
                     <option value="icecek">İçecek</option>
-                    <option value="temizlik">Temizlik &amp; Ev</option>
+                    <option value="bakliyatlar">Bakliyatlar</option>
+                    <option value="temizlik">Temizlik</option>
+                    <option value="diger">Diğer</option>
                   </select>
                   <button type="submit" class="btn btn-dark btn-sm">Ekle</button>
                 </form>
@@ -1935,6 +2030,7 @@ button, input, select, textarea {
               </div>
 
               <div id="budget-overview" class="budget-banner"></div>
+              <div id="market-aisle-subtabs" class="subtab-strip" role="tablist" aria-label="Market kategorileri"></div>
               <div id="market-aisles-container"></div>
             </div>
 
@@ -1945,7 +2041,7 @@ button, input, select, textarea {
                   <span class="nav-icon" data-icon="search"></span>
                   <input type="text" id="catalog-search-input" placeholder="Katalogda ara (örn. köy yumurtası, bulaşık tableti, pesto, ekmek)..." autocomplete="off" />
                 </div>
-                <div class="aisle-filter-bar" id="catalog-aisle-filters"></div>
+                <div class="subtab-strip" id="catalog-aisle-filters" role="tablist" aria-label="Katalog kategorileri"></div>
               </div>
               <div id="catalog-grid" class="catalog-grid"></div>
             </div>
@@ -1957,9 +2053,9 @@ button, input, select, textarea {
                   <span class="nav-icon" data-icon="search"></span>
                   <input type="text" id="pantry-search-input" placeholder="Evdeki ürünleri ara..." autocomplete="off" />
                 </div>
-                <div class="aisle-filter-bar" id="pantry-aisle-filters"></div>
+                <div class="subtab-strip" id="pantry-aisle-filters" role="tablist" aria-label="Kiler kategorileri"></div>
               </div>
-              <div id="pantry-grid" class="pantry-grid"></div>
+              <div id="pantry-grid"></div>
             </div>
           </div>
         </div>
@@ -2062,14 +2158,14 @@ window.icon = function (name, cls = "ic") {
 // Kadir'in Google Keep ev alışveriş listesi + Türkiye mutfak/ev temel ihtiyaçları.
 
 window.MARKET_AISLES = [
-  { id: "manav", name: "Manav ve Yeşillik", icon: "leaf" },
-  { id: "kasap", name: "Kasap, Tavuk ve Balık", icon: "utensils" },
-  { id: "sut", name: "Süt, Yumurta ve Kahvaltılık", icon: "salad" },
-  { id: "firin", name: "Fırın ve Unlu Mamuller", icon: "wheat" },
-  { id: "bakliyat", name: "Bakliyat ve Tahıl", icon: "archive" },
-  { id: "temel", name: "Temel Gıda, Sos ve Kuruyemiş", icon: "bag" },
+  { id: "manav", name: "Manav", icon: "leaf" },
+  { id: "sarkuteri", name: "Şarküteri", icon: "utensils" },
+  { id: "firin", name: "Fırın", icon: "wheat" },
+  { id: "diger_gidalar", name: "Diğer Gıdalar", icon: "bag" },
   { id: "icecek", name: "İçecek", icon: "cup" },
-  { id: "temizlik", name: "Temizlik ve Ev", icon: "droplet" }
+  { id: "bakliyatlar", name: "Bakliyatlar", icon: "archive" },
+  { id: "temizlik", name: "Temizlik", icon: "droplet" },
+  { id: "diger", name: "Diğer", icon: "sparkles" }
 ];
 
 window.MARKET_ITEMS = (function () {
@@ -2126,44 +2222,44 @@ window.MARKET_ITEMS = (function () {
     ["kestane", "Kestane", "manav", "g", 500, "500 g", 115, 145, "kestane", ""],
 
     // ==================== KASAP, TAVUK & BALIK ====================
-    ["tavuk_gogus", "Tavuk Göğsü (Kemiksiz)", "kasap", "g", 500, "500 g paket", 125, 149, "tavuk göğsü", ""],
-    ["tavuk_but", "Tavuk Pirzola / Kalça", "kasap", "g", 500, "500 g paket", 115, 138, "tavuk pirzola", ""],
-    ["tavuk_kanat", "Tavuk Kanat", "kasap", "g", 750, "750 g paket", 139, 165, "tavuk kanat", ""],
-    ["dana_kiyma", "Dana Kıyma (Az Yağlı)", "kasap", "g", 400, "400 g paket", 245, 289, "dana kıyma", "", { swapTo: "tavuk_gogus", swapReason: "Dana kıyma yerine tavuk göğsü ile %45 tasarruf" }],
-    ["kusbasi", "Dana Kuşbaşı", "kasap", "g", 400, "400 g paket", 269, 315, "dana kuşbaşı", ""],
-    ["kofte", "Hazır Izgara Köfte", "kasap", "g", 400, "400 g paket", 229, 269, "dana ızgara köfte", ""],
-    ["sucuk", "Dana Sucuk", "kasap", "g", 250, "250 g kangal", 159, 195, "dana sucuk", ""],
-    ["pastirma", "Çemensiz Pastırma", "kasap", "g", 100, "100 g paket", 145, 179, "pastırma", ""],
-    ["hindi_fume", "Hindi Füme", "kasap", "g", 150, "150 g paket", 72, 89, "hindi füme", ""],
-    ["cordon_bleu", "Cordon Bleu (Piliç)", "kasap", "g", 300, "300 g paket", 92, 114, "piliç cordon bleu", ""],
-    ["ilikli_kemik_suyu", "İlikli Kemik Suyu", "kasap", "ml", 480, "480 ml kavanoz", 78, 98, "ilikli kemik suyu", ""],
-    ["kemik_suyu", "Kemik Suyu", "kasap", "ml", 480, "480 ml kavanoz", 68, 86, "kemik suyu", ""],
-    ["balik", "Taze Mevsim Balığı", "kasap", "g", 500, "500 g", 185, 229, "taze balık", ""],
-    ["somon", "Somon Fileto", "kasap", "g", 300, "300 g dilim", 235, 279, "somon fileto", "", { swapTo: "uskumru", swapReason: "Somon yerine uskumru ile Omega-3 korunur" }],
-    ["uskumru", "Uskumru Fileto (Dondurulmuş)", "kasap", "g", 400, "400 g paket", 119, 145, "uskumru fileto", ""],
-    ["ton_baligi", "Ton Balığı", "kasap", "g", 160, "2x80 g kutu", 98, 124, "ton balığı", ""],
+    ["tavuk_gogus", "Tavuk Göğsü (Kemiksiz)", "sarkuteri", "g", 500, "500 g paket", 125, 149, "tavuk göğsü", ""],
+    ["tavuk_but", "Tavuk Pirzola / Kalça", "sarkuteri", "g", 500, "500 g paket", 115, 138, "tavuk pirzola", ""],
+    ["tavuk_kanat", "Tavuk Kanat", "sarkuteri", "g", 750, "750 g paket", 139, 165, "tavuk kanat", ""],
+    ["dana_kiyma", "Dana Kıyma (Az Yağlı)", "sarkuteri", "g", 400, "400 g paket", 245, 289, "dana kıyma", "", { swapTo: "tavuk_gogus", swapReason: "Dana kıyma yerine tavuk göğsü ile %45 tasarruf" }],
+    ["kusbasi", "Dana Kuşbaşı", "sarkuteri", "g", 400, "400 g paket", 269, 315, "dana kuşbaşı", ""],
+    ["kofte", "Hazır Izgara Köfte", "sarkuteri", "g", 400, "400 g paket", 229, 269, "dana ızgara köfte", ""],
+    ["sucuk", "Dana Sucuk", "sarkuteri", "g", 250, "250 g kangal", 159, 195, "dana sucuk", ""],
+    ["pastirma", "Çemensiz Pastırma", "sarkuteri", "g", 100, "100 g paket", 145, 179, "pastırma", ""],
+    ["hindi_fume", "Hindi Füme", "sarkuteri", "g", 150, "150 g paket", 72, 89, "hindi füme", ""],
+    ["cordon_bleu", "Cordon Bleu (Piliç)", "sarkuteri", "g", 300, "300 g paket", 92, 114, "piliç cordon bleu", ""],
+    ["ilikli_kemik_suyu", "İlikli Kemik Suyu", "sarkuteri", "ml", 480, "480 ml kavanoz", 78, 98, "ilikli kemik suyu", ""],
+    ["kemik_suyu", "Kemik Suyu", "sarkuteri", "ml", 480, "480 ml kavanoz", 68, 86, "kemik suyu", ""],
+    ["balik", "Taze Mevsim Balığı", "sarkuteri", "g", 500, "500 g", 185, 229, "taze balık", ""],
+    ["somon", "Somon Fileto", "sarkuteri", "g", 300, "300 g dilim", 235, 279, "somon fileto", "", { swapTo: "uskumru", swapReason: "Somon yerine uskumru ile Omega-3 korunur" }],
+    ["uskumru", "Uskumru Fileto (Dondurulmuş)", "sarkuteri", "g", 400, "400 g paket", 119, 145, "uskumru fileto", ""],
+    ["ton_baligi", "Ton Balığı", "sarkuteri", "g", 160, "2x80 g kutu", 98, 124, "ton balığı", ""],
 
     // ==================== SÜT, YUMURTA & KAHVALTILIK ====================
-    ["sut", "Süt (Yarım Yağlı)", "sut", "ml", 1000, "1 L kutu", 36, 44, "süt 1 l", ""],
-    ["koy_sutu", "Köy Sütü", "sut", "ml", 1000, "1 L şişe", 55, 68, "günlük köy sütü", "Habbaz"],
-    ["yumurta", "Yumurta (M Boy)", "sut", "adet", 15, "15'li koli", 89, 109, "15li yumurta", ""],
-    ["koy_yumurtasi", "Köy Yumurtası (Gezen Tavuk)", "sut", "adet", 10, "10'lu paket (x2)", 158, 192, "gezen tavuk yumurtası", "BİM'den · 2 paket"],
-    ["yogurt", "Yoğurt (Yarım Yağlı)", "sut", "g", 1000, "1 kg kova", 64, 79, "yoğurt 1 kg", ""],
-    ["suzme_yogurt", "Süzme Yoğurt", "sut", "g", 500, "500 g kase", 68, 84, "süzme yoğurt 500 g", ""],
-    ["beyaz_peynir", "Beyaz Peynir (Hazır Paket)", "sut", "g", 500, "500 g paket", 129, 159, "beyaz peynir 500 g", "Hazır paket peynir", { swapTo: "lor_peyniri", swapReason: "Lor peyniri daha ekonomik ve az yağlı" }],
-    ["lor_peyniri", "Lor Peyniri", "sut", "g", 500, "500 g paket", 59, 74, "lor peyniri 500 g", ""],
-    ["kasar_peyniri", "Kaşar Peyniri", "sut", "g", 400, "400 g paket", 138, 169, "kaşar peyniri 400 g", ""],
-    ["cheddar_peynir", "Cheddar Peyniri", "sut", "g", 200, "200 g dilimli", 105, 132, "cheddar peyniri", ""],
-    ["labne", "Labne Peyniri", "sut", "g", 400, "400 g kase", 84, 104, "labne 400 g", ""],
-    ["hellim_peyniri", "Hellim Peyniri", "sut", "g", 250, "250 g paket", 112, 139, "hellim peyniri", ""],
-    ["tereyagi", "Tereyağı", "sut", "g", 500, "500 g paket", 215, 259, "tereyağı 500 g", ""],
-    ["krema", "Sıvı Krema", "sut", "ml", 200, "200 ml kutu", 44, 56, "krema 200 ml", "Yağ oranı yüksek olanı al"],
-    ["zeytin", "Siyah / Yeşil Zeytin", "sut", "g", 500, "500 g paket", 118, 149, "siyah zeytin 500 g", ""],
-    ["kahvaltilik_sos", "Kahvaltılık Sos (Acuka)", "sut", "g", 300, "300 g kavanoz", 58, 74, "kahvaltılık sos acuka", ""],
-    ["kahvaltilik_gevrek", "Kahvaltılık Gevrek / Granola", "sut", "g", 400, "400 g kutu", 89, 115, "kahvaltılık gevrek", ""],
-    ["bal", "Çiçek / Süzme Bal", "sut", "g", 450, "450 g kavanoz", 145, 185, "süzme çiçek balı", ""],
-    ["pekmez", "Üzüm / Keçiboynuzu Pekmezi", "sut", "g", 400, "400 g kavanoz", 82, 104, "üzüm pekmezi", ""],
-    ["recel", "Şekersiz / Ev Tipi Reçel", "sut", "g", 380, "380 g kavanoz", 68, 86, "çilek reçeli", ""],
+    ["sut", "Süt (Yarım Yağlı)", "sarkuteri", "ml", 1000, "1 L kutu", 36, 44, "süt 1 l", ""],
+    ["koy_sutu", "Köy Sütü", "sarkuteri", "ml", 1000, "1 L şişe", 55, 68, "günlük köy sütü", "Habbaz"],
+    ["yumurta", "Yumurta (M Boy)", "sarkuteri", "adet", 15, "15'li koli", 89, 109, "15li yumurta", ""],
+    ["koy_yumurtasi", "Köy Yumurtası (Gezen Tavuk)", "sarkuteri", "adet", 10, "10'lu paket (x2)", 158, 192, "gezen tavuk yumurtası", "BİM'den · 2 paket"],
+    ["yogurt", "Yoğurt (Yarım Yağlı)", "sarkuteri", "g", 1000, "1 kg kova", 64, 79, "yoğurt 1 kg", ""],
+    ["suzme_yogurt", "Süzme Yoğurt", "sarkuteri", "g", 500, "500 g kase", 68, 84, "süzme yoğurt 500 g", ""],
+    ["beyaz_peynir", "Beyaz Peynir (Hazır Paket)", "sarkuteri", "g", 500, "500 g paket", 129, 159, "beyaz peynir 500 g", "Hazır paket peynir", { swapTo: "lor_peyniri", swapReason: "Lor peyniri daha ekonomik ve az yağlı" }],
+    ["lor_peyniri", "Lor Peyniri", "sarkuteri", "g", 500, "500 g paket", 59, 74, "lor peyniri 500 g", ""],
+    ["kasar_peyniri", "Kaşar Peyniri", "sarkuteri", "g", 400, "400 g paket", 138, 169, "kaşar peyniri 400 g", ""],
+    ["cheddar_peynir", "Cheddar Peyniri", "sarkuteri", "g", 200, "200 g dilimli", 105, 132, "cheddar peyniri", ""],
+    ["labne", "Labne Peyniri", "sarkuteri", "g", 400, "400 g kase", 84, 104, "labne 400 g", ""],
+    ["hellim_peyniri", "Hellim Peyniri", "sarkuteri", "g", 250, "250 g paket", 112, 139, "hellim peyniri", ""],
+    ["tereyagi", "Tereyağı", "sarkuteri", "g", 500, "500 g paket", 215, 259, "tereyağı 500 g", ""],
+    ["krema", "Sıvı Krema", "sarkuteri", "ml", 200, "200 ml kutu", 44, 56, "krema 200 ml", "Yağ oranı yüksek olanı al"],
+    ["zeytin", "Siyah / Yeşil Zeytin", "sarkuteri", "g", 500, "500 g paket", 118, 149, "siyah zeytin 500 g", ""],
+    ["kahvaltilik_sos", "Kahvaltılık Sos (Acuka)", "sarkuteri", "g", 300, "300 g kavanoz", 58, 74, "kahvaltılık sos acuka", ""],
+    ["kahvaltilik_gevrek", "Kahvaltılık Gevrek / Granola", "sarkuteri", "g", 400, "400 g kutu", 89, 115, "kahvaltılık gevrek", ""],
+    ["bal", "Çiçek / Süzme Bal", "sarkuteri", "g", 450, "450 g kavanoz", 145, 185, "süzme çiçek balı", ""],
+    ["pekmez", "Üzüm / Keçiboynuzu Pekmezi", "sarkuteri", "g", 400, "400 g kavanoz", 82, 104, "üzüm pekmezi", ""],
+    ["recel", "Şekersiz / Ev Tipi Reçel", "sarkuteri", "g", 380, "380 g kavanoz", 68, 86, "çilek reçeli", ""],
 
     // ==================== FIRIN & UNLU MAMULLER ====================
     ["ekmek_fenni", "Ekmek", "firin", "adet", 1, "1 adet", 15, 15, "ekmek", "Fenni fırından"],
@@ -2183,63 +2279,63 @@ window.MARKET_ITEMS = (function () {
     ["galeta_etimek", "Tam Buğday Galeta / Etimek", "firin", "g", 150, "1 paket", 34, 44, "tam buğday etimek", ""],
 
     // ==================== BAKLİYAT & TAHIL ====================
-    ["yulaf", "Yulaf Ezmesi", "bakliyat", "g", 500, "500 g paket", 46, 59, "yulaf ezmesi 500 g", ""],
-    ["makarna", "Makarna (Tam Buğday / Klasik)", "bakliyat", "g", 500, "500 g paket", 28, 36, "makarna 500 g", ""],
-    ["eriste", "Ev Yapımı Erişte", "bakliyat", "g", 500, "500 g paket", 54, 69, "erişte 500 g", ""],
-    ["sehriye", "Arpa / Tel Şehriye", "bakliyat", "g", 500, "500 g paket", 26, 34, "arpa şehriye", ""],
-    ["bulgur", "Pilavlık Bulgur", "bakliyat", "g", 1000, "1 kg paket", 42, 54, "pilavlık bulgur 1 kg", ""],
-    ["kisirlik_bulgur", "Kısırlık İnce Bulgur", "bakliyat", "g", 1000, "1 kg paket", 44, 56, "köftelik ince bulgur 1 kg", ""],
-    ["basmati_pirinc", "Basmati Pirinç", "bakliyat", "g", 1000, "1 kg paket", 105, 134, "basmati pirinç 1 kg", ""],
-    ["kirik_pirinc", "Kırık Pirinç", "bakliyat", "g", 1000, "1 kg paket", 54, 68, "kırık pirinç 1 kg", ""],
-    ["bugday", "Aşurelik / Yemeklik Buğday", "bakliyat", "g", 1000, "1 kg paket", 39, 52, "aşurelik buğday 1 kg", ""],
-    ["kirmizi_mercimek", "Kırmızı Mercimek", "bakliyat", "g", 1000, "1 kg paket", 54, 68, "kırmızı mercimek 1 kg", ""],
-    ["yesil_mercimek", "Yeşil Mercimek", "bakliyat", "g", 1000, "1 kg paket", 66, 82, "yeşil mercimek 1 kg", ""],
-    ["nohut", "Nohut (Kuru / Haşlanmış)", "bakliyat", "g", 1000, "1 kg paket", 74, 92, "nohut 1 kg", ""],
-    ["kuru_fasulye", "Kuru Fasulye", "bakliyat", "g", 1000, "1 kg paket", 82, 102, "kuru fasulye 1 kg", ""],
-    ["barbunya", "Barbunya", "bakliyat", "g", 500, "500 g paket", 58, 74, "barbunya 500 g", ""],
-    ["un", "Buğday Unu", "bakliyat", "g", 2000, "2 kg paket", 56, 72, "buğday unu 2 kg", ""],
-    ["badem_unu", "Badem Unu", "bakliyat", "g", 200, "200 g paket", 118, 149, "badem unu", ""],
-    ["irmik", "İrmik", "bakliyat", "g", 500, "500 g paket", 28, 36, "irmik 500 g", ""],
-    ["seker", "Toz Şeker", "bakliyat", "g", 1000, "1 kg paket", 44, 54, "toz şeker 1 kg", ""],
-    ["kup_seker", "Küp Şeker", "bakliyat", "g", 750, "750 g kutu", 42, 52, "küp şeker", ""],
-    ["pudra_sekeri", "Pudra Şekeri", "bakliyat", "g", 250, "250 g paket", 29, 38, "pudra şekeri", ""],
+    ["yulaf", "Yulaf Ezmesi", "bakliyatlar", "g", 500, "500 g paket", 46, 59, "yulaf ezmesi 500 g", ""],
+    ["makarna", "Makarna (Tam Buğday / Klasik)", "bakliyatlar", "g", 500, "500 g paket", 28, 36, "makarna 500 g", ""],
+    ["eriste", "Ev Yapımı Erişte", "bakliyatlar", "g", 500, "500 g paket", 54, 69, "erişte 500 g", ""],
+    ["sehriye", "Arpa / Tel Şehriye", "bakliyatlar", "g", 500, "500 g paket", 26, 34, "arpa şehriye", ""],
+    ["bulgur", "Pilavlık Bulgur", "bakliyatlar", "g", 1000, "1 kg paket", 42, 54, "pilavlık bulgur 1 kg", ""],
+    ["kisirlik_bulgur", "Kısırlık İnce Bulgur", "bakliyatlar", "g", 1000, "1 kg paket", 44, 56, "köftelik ince bulgur 1 kg", ""],
+    ["basmati_pirinc", "Basmati Pirinç", "bakliyatlar", "g", 1000, "1 kg paket", 105, 134, "basmati pirinç 1 kg", ""],
+    ["kirik_pirinc", "Kırık Pirinç", "bakliyatlar", "g", 1000, "1 kg paket", 54, 68, "kırık pirinç 1 kg", ""],
+    ["bugday", "Aşurelik / Yemeklik Buğday", "bakliyatlar", "g", 1000, "1 kg paket", 39, 52, "aşurelik buğday 1 kg", ""],
+    ["kirmizi_mercimek", "Kırmızı Mercimek", "bakliyatlar", "g", 1000, "1 kg paket", 54, 68, "kırmızı mercimek 1 kg", ""],
+    ["yesil_mercimek", "Yeşil Mercimek", "bakliyatlar", "g", 1000, "1 kg paket", 66, 82, "yeşil mercimek 1 kg", ""],
+    ["nohut", "Nohut (Kuru / Haşlanmış)", "bakliyatlar", "g", 1000, "1 kg paket", 74, 92, "nohut 1 kg", ""],
+    ["kuru_fasulye", "Kuru Fasulye", "bakliyatlar", "g", 1000, "1 kg paket", 82, 102, "kuru fasulye 1 kg", ""],
+    ["barbunya", "Barbunya", "bakliyatlar", "g", 500, "500 g paket", 58, 74, "barbunya 500 g", ""],
+    ["un", "Buğday Unu", "bakliyatlar", "g", 2000, "2 kg paket", 56, 72, "buğday unu 2 kg", ""],
+    ["badem_unu", "Badem Unu", "bakliyatlar", "g", 200, "200 g paket", 118, 149, "badem unu", ""],
+    ["irmik", "İrmik", "bakliyatlar", "g", 500, "500 g paket", 28, 36, "irmik 500 g", ""],
+    ["seker", "Toz Şeker", "bakliyatlar", "g", 1000, "1 kg paket", 44, 54, "toz şeker 1 kg", ""],
+    ["kup_seker", "Küp Şeker", "bakliyatlar", "g", 750, "750 g kutu", 42, 52, "küp şeker", ""],
+    ["pudra_sekeri", "Pudra Şekeri", "bakliyatlar", "g", 250, "250 g paket", 29, 38, "pudra şekeri", ""],
 
     // ==================== TEMEL GIDA, SOS & KURUYEMİŞ ====================
-    ["zeytinyagi", "Sızma Zeytinyağı", "temel", "ml", 500, "500 ml şişe", 195, 239, "sızma zeytinyağı", ""],
-    ["sivi_yag", "Ayçiçek Sıvı Yağ", "temel", "ml", 1000, "1 L şişe", 79, 98, "ayçiçek yağı 1 l", ""],
-    ["salca", "Domates Salçası", "temel", "g", 830, "830 g teneke", 56, 69, "domates salçası", ""],
-    ["biber_salcasi", "Biber Salçası", "temel", "g", 650, "650 g kavanoz", 74, 92, "biber salçası", ""],
-    ["pesto_sos", "Pesto Sos", "temel", "g", 190, "190 g kavanoz", 98, 129, "pesto sos", ""],
-    ["ketcap", "Ketçap", "temel", "g", 600, "600 g şişe", 54, 69, "ketçap", ""],
-    ["mayonez", "Mayonez", "temel", "g", 500, "500 g şişe", 68, 86, "mayonez", ""],
-    ["nar_eksisi", "Nar Ekşisi (%100)", "temel", "ml", 250, "250 ml şişe", 84, 108, "nar ekşisi", ""],
-    ["uzum_sirkesi", "Üzüm / Elma Sirkesi", "temel", "ml", 500, "500 ml şişe", 34, 45, "elma sirkesi", ""],
-    ["tursu", "Salatalık / Karışık Turşu", "temel", "g", 680, "680 g kavanoz", 52, 68, "salatalık turşusu", ""],
-    ["kozlenmis_patlican", "Közlenmiş Patlıcan", "temel", "g", 500, "500 g kavanoz", 58, 74, "közlenmiş patlıcan", ""],
-    ["dondurulmus_misir", "Dondurulmuş / Konserve Mısır", "temel", "g", 400, "400 g paket", 48, 62, "dondurulmuş mısır", ""],
-    ["dondurulmus_patates", "Dondurulmuş Patates", "temel", "g", 1000, "1 kg paket", 89, 114, "dondurulmuş patates", ""],
-    ["falafel", "Falafel (Dondurulmuş)", "temel", "g", 300, "300 g paket", 79, 98, "falafel", ""],
-    ["tahin", "Tahin", "temel", "g", 300, "300 g kavanoz", 84, 105, "tahin 300 g", ""],
-    ["fistik_ezmesi", "Şekersiz Fıstık Ezmesi", "temel", "g", 300, "300 g kavanoz", 94, 118, "şekersiz fıstık ezmesi", ""],
-    ["ceviz", "Ceviz İçi", "temel", "g", 150, "150 g paket", 88, 109, "ceviz içi 150 g", ""],
-    ["badem", "Çiğ Badem", "temel", "g", 150, "150 g paket", 105, 129, "çiğ badem 150 g", "", { swapTo: "ceviz", swapReason: "Ceviz/leblebi daha ekonomik" }],
-    ["kaju", "Kaju", "temel", "g", 150, "150 g paket", 118, 148, "kaju 150 g", ""],
-    ["antep_fistigi", "Antep Fıstığı", "temel", "g", 150, "150 g paket", 145, 179, "antep fıstığı 150 g", ""],
-    ["cig_kuruyemis", "Karışık Çiğ Kuruyemiş", "temel", "g", 200, "200 g paket", 112, 139, "çiğ kuruyemiş karışık", ""],
-    ["leblebi", "Sarı Leblebi", "temel", "g", 200, "200 g paket", 36, 48, "sarı leblebi", ""],
-    ["sekerli_leblebi", "Şekerli Leblebi", "temel", "g", 200, "200 g paket", 39, 52, "şekerli leblebi", ""],
-    ["kuru_kayisi", "Kuru Kayısı", "temel", "g", 250, "250 g paket", 84, 108, "kuru kayısı", ""],
-    ["kuru_uzum", "Kuru Üzüm", "temel", "g", 250, "250 g paket", 48, 64, "kuru üzüm", "BİM'den"],
-    ["kuru_incir", "Kuru İncir", "temel", "g", 250, "250 g paket", 109, 139, "kuru incir", ""],
-    ["meyve_kurusu", "Karışık Meyve Kurusu", "temel", "g", 150, "150 g paket", 68, 86, "meyve kurusu", ""],
-    ["pul_biber", "Pul Biber", "temel", "g", 100, "100 g paket", 32, 44, "pul biber", ""],
-    ["karabiber", "Karabiber", "temel", "g", 75, "75 g paket", 38, 52, "karabiber", ""],
-    ["kekik", "Kekik", "temel", "g", 50, "50 g paket", 24, 34, "kekik", ""],
-    ["kimyon", "Kimyon", "temel", "g", 75, "75 g paket", 28, 38, "kimyon", ""],
-    ["tuz", "İyotlu / Kaya Tuzu", "temel", "g", 750, "750 g paket", 22, 29, "sofra tuzu", ""],
-    ["kakao", "Kakao", "temel", "g", 100, "100 g paket", 44, 58, "kakao 100 g", ""],
-    ["vanilin", "Şekerli Vanilin", "temel", "paket", 1, "10'lu paket", 22, 29, "vanilin", ""],
-    ["kabartma_tozu", "Hamur Kabartma Tozu", "temel", "paket", 1, "10'lu paket", 24, 32, "kabartma tozu", ""],
+    ["zeytinyagi", "Sızma Zeytinyağı", "diger_gidalar", "ml", 500, "500 ml şişe", 195, 239, "sızma zeytinyağı", ""],
+    ["sivi_yag", "Ayçiçek Sıvı Yağ", "diger_gidalar", "ml", 1000, "1 L şişe", 79, 98, "ayçiçek yağı 1 l", ""],
+    ["salca", "Domates Salçası", "diger_gidalar", "g", 830, "830 g teneke", 56, 69, "domates salçası", ""],
+    ["biber_salcasi", "Biber Salçası", "diger_gidalar", "g", 650, "650 g kavanoz", 74, 92, "biber salçası", ""],
+    ["pesto_sos", "Pesto Sos", "diger_gidalar", "g", 190, "190 g kavanoz", 98, 129, "pesto sos", ""],
+    ["ketcap", "Ketçap", "diger_gidalar", "g", 600, "600 g şişe", 54, 69, "ketçap", ""],
+    ["mayonez", "Mayonez", "diger_gidalar", "g", 500, "500 g şişe", 68, 86, "mayonez", ""],
+    ["nar_eksisi", "Nar Ekşisi (%100)", "diger_gidalar", "ml", 250, "250 ml şişe", 84, 108, "nar ekşisi", ""],
+    ["uzum_sirkesi", "Üzüm / Elma Sirkesi", "diger_gidalar", "ml", 500, "500 ml şişe", 34, 45, "elma sirkesi", ""],
+    ["tursu", "Salatalık / Karışık Turşu", "diger_gidalar", "g", 680, "680 g kavanoz", 52, 68, "salatalık turşusu", ""],
+    ["kozlenmis_patlican", "Közlenmiş Patlıcan", "diger_gidalar", "g", 500, "500 g kavanoz", 58, 74, "közlenmiş patlıcan", ""],
+    ["dondurulmus_misir", "Dondurulmuş / Konserve Mısır", "diger_gidalar", "g", 400, "400 g paket", 48, 62, "dondurulmuş mısır", ""],
+    ["dondurulmus_patates", "Dondurulmuş Patates", "diger_gidalar", "g", 1000, "1 kg paket", 89, 114, "dondurulmuş patates", ""],
+    ["falafel", "Falafel (Dondurulmuş)", "diger_gidalar", "g", 300, "300 g paket", 79, 98, "falafel", ""],
+    ["tahin", "Tahin", "diger_gidalar", "g", 300, "300 g kavanoz", 84, 105, "tahin 300 g", ""],
+    ["fistik_ezmesi", "Şekersiz Fıstık Ezmesi", "diger_gidalar", "g", 300, "300 g kavanoz", 94, 118, "şekersiz fıstık ezmesi", ""],
+    ["ceviz", "Ceviz İçi", "diger_gidalar", "g", 150, "150 g paket", 88, 109, "ceviz içi 150 g", ""],
+    ["badem", "Çiğ Badem", "diger_gidalar", "g", 150, "150 g paket", 105, 129, "çiğ badem 150 g", "", { swapTo: "ceviz", swapReason: "Ceviz/leblebi daha ekonomik" }],
+    ["kaju", "Kaju", "diger_gidalar", "g", 150, "150 g paket", 118, 148, "kaju 150 g", ""],
+    ["antep_fistigi", "Antep Fıstığı", "diger_gidalar", "g", 150, "150 g paket", 145, 179, "antep fıstığı 150 g", ""],
+    ["cig_kuruyemis", "Karışık Çiğ Kuruyemiş", "diger_gidalar", "g", 200, "200 g paket", 112, 139, "çiğ kuruyemiş karışık", ""],
+    ["leblebi", "Sarı Leblebi", "diger_gidalar", "g", 200, "200 g paket", 36, 48, "sarı leblebi", ""],
+    ["sekerli_leblebi", "Şekerli Leblebi", "diger_gidalar", "g", 200, "200 g paket", 39, 52, "şekerli leblebi", ""],
+    ["kuru_kayisi", "Kuru Kayısı", "diger_gidalar", "g", 250, "250 g paket", 84, 108, "kuru kayısı", ""],
+    ["kuru_uzum", "Kuru Üzüm", "diger_gidalar", "g", 250, "250 g paket", 48, 64, "kuru üzüm", "BİM'den"],
+    ["kuru_incir", "Kuru İncir", "diger_gidalar", "g", 250, "250 g paket", 109, 139, "kuru incir", ""],
+    ["meyve_kurusu", "Karışık Meyve Kurusu", "diger_gidalar", "g", 150, "150 g paket", 68, 86, "meyve kurusu", ""],
+    ["pul_biber", "Pul Biber", "diger_gidalar", "g", 100, "100 g paket", 32, 44, "pul biber", ""],
+    ["karabiber", "Karabiber", "diger_gidalar", "g", 75, "75 g paket", 38, 52, "karabiber", ""],
+    ["kekik", "Kekik", "diger_gidalar", "g", 50, "50 g paket", 24, 34, "kekik", ""],
+    ["kimyon", "Kimyon", "diger_gidalar", "g", 75, "75 g paket", 28, 38, "kimyon", ""],
+    ["tuz", "İyotlu / Kaya Tuzu", "diger_gidalar", "g", 750, "750 g paket", 22, 29, "sofra tuzu", ""],
+    ["kakao", "Kakao", "diger_gidalar", "g", 100, "100 g paket", 44, 58, "kakao 100 g", ""],
+    ["vanilin", "Şekerli Vanilin", "diger_gidalar", "paket", 1, "10'lu paket", 22, 29, "vanilin", ""],
+    ["kabartma_tozu", "Hamur Kabartma Tozu", "diger_gidalar", "paket", 1, "10'lu paket", 24, 32, "kabartma tozu", ""],
 
     // ==================== İÇECEK ====================
     ["soda", "Maden Suyu (Soda)", "icecek", "paket", 1, "6'lı paket", 44, 56, "maden suyu 6lı", ""],
@@ -2271,15 +2367,15 @@ window.MARKET_ITEMS = (function () {
     ["tuvalet_temizleyici", "Tuvalet Temizleyici", "temizlik", "ml", 750, "750 ml şişe", 64, 84, "tuvalet temizleyici", ""],
     ["lavabo_acici", "Lavabo Açıcı", "temizlik", "paket", 1, "2'li / 1 L", 56, 74, "lavabo açıcı", ""],
     ["yuzey_temizleyici", "Yüzey Temizleyici", "temizlik", "ml", 1500, "1,5 L şişe", 69, 89, "yüzey temizleyici", ""],
-    ["cop_poseti", "Çöp Poşeti (Orta / Büyük Boy)", "temizlik", "paket", 1, "1 rulo", 34, 46, "çöp poşeti", ""],
-    ["pisirme_kagidi", "Pişirme Kağıdı", "temizlik", "paket", 1, "1 rulo / 16'lı", 48, 64, "pişirme kağıdı", ""],
-    ["strec_film", "Streç Film & Alüminyum Folyo", "temizlik", "paket", 1, "1 rulo", 52, 68, "streç film", ""],
-    ["buzdolabi_poseti", "Buzdolabı Poşeti", "temizlik", "paket", 1, "1 kutu", 32, 44, "buzdolabı poşeti", ""],
+    ["cop_poseti", "Çöp Poşeti (Orta / Büyük Boy)", "diger", "paket", 1, "1 rulo", 34, 46, "çöp poşeti", ""],
+    ["pisirme_kagidi", "Pişirme Kağıdı", "diger", "paket", 1, "1 rulo / 16'lı", 48, 64, "pişirme kağıdı", ""],
+    ["strec_film", "Streç Film & Alüminyum Folyo", "diger", "paket", 1, "1 rulo", 52, 68, "streç film", ""],
+    ["buzdolabi_poseti", "Buzdolabı Poşeti", "diger", "paket", 1, "1 kutu", 32, 44, "buzdolabı poşeti", ""],
     ["el_sabunu", "Sıvı El Sabunu", "temizlik", "ml", 500, "500 ml pompa", 54, 72, "sıvı el sabunu", ""],
     ["sampuan", "Şampuan", "temizlik", "ml", 500, "500 ml şişe", 115, 149, "şampuan", ""],
     ["dis_macunu", "Diş Macunu", "temizlik", "adet", 1, "1 tüp", 74, 96, "diş macunu", ""],
-    ["pil", "Kalem / İnce Pil (AA / AAA)", "temizlik", "paket", 1, "4'lü paket", 79, 105, "kalem pil 4lü", ""],
-    ["mangal_komuru", "Mangal Kömürü", "temizlik", "g", 2000, "2 kg torba", 115, 145, "mangal kömürü", ""]
+    ["pil", "Kalem / İnce Pil (AA / AAA)", "diger", "paket", 1, "4'lü paket", 79, 105, "kalem pil 4lü", ""],
+    ["mangal_komuru", "Mangal Kömürü", "diger", "g", 2000, "2 kg torba", 115, 145, "mangal kömürü", ""]
   ];
 
   const map = {};
@@ -3275,7 +3371,7 @@ window.SofraEngine = (function () {
       items.push({
         itemId,
         name: meta.name,
-        aisle: meta.aisle || "temel",
+        aisle: meta.aisle || "diger_gidalar",
         unit: meta.unit || "adet",
         neededAmount: Math.round(usage.amount * 10) / 10,
         packSize: meta.packSize || 1,
@@ -3748,6 +3844,7 @@ window.SofraEngine = (function () {
   let shopSubTab = "liste"; // "liste" | "katalog" | "kiler"
   let selectedDay = 0;
   let recipeFilter = "plan";
+  let marketAisle = "all";
   let catalogAisle = "all";
   let catalogQuery = "";
   let pantryAisle = "all";
@@ -4277,7 +4374,22 @@ window.SofraEngine = (function () {
     const container = document.getElementById("market-aisles-container");
     const checkedSet = new Set(state.checkedItems || []);
 
-    const aislesHtml = window.MARKET_AISLES.map((aisle) => {
+    // Market Listesi kategori alt sekmeleri (Keep notundaki 8 kategori)
+    const subtabsEl = document.getElementById("market-aisle-subtabs");
+    const subtabHtml = [
+      `<button type="button" class="subtab-btn ${marketAisle === "all" ? "active" : ""}" data-market-aisle="all">Tümü <span class="subtab-count">${m.items.length}</span></button>`,
+      ...window.MARKET_AISLES.map((a) => {
+        const cnt = m.items.filter((i) => i.aisle === a.id).length;
+        return `<button type="button" class="subtab-btn ${marketAisle === a.id ? "active" : ""} ${cnt === 0 ? "is-empty" : ""}" data-market-aisle="${a.id}">${window.icon(a.icon, "ic ic-sm")} ${a.name} <span class="subtab-count">${cnt}</span></button>`;
+      })
+    ].join("");
+    subtabsEl.innerHTML = subtabHtml;
+
+    const visibleAisles = marketAisle === "all"
+      ? window.MARKET_AISLES
+      : window.MARKET_AISLES.filter((a) => a.id === marketAisle);
+
+    const aislesHtml = visibleAisles.map((aisle) => {
       const aisleItems = m.items.filter((it) => it.aisle === aisle.id);
       if (!aisleItems.length) return "";
       const aisleTotal = aisleItems.reduce((s, it) => s + (it.inPantry ? 0 : it.totalPrice), 0);
@@ -4365,16 +4477,31 @@ window.SofraEngine = (function () {
       `;
     }).join("");
 
-    container.innerHTML = aislesHtml || `<p class="card-subtitle">Alışveriş listesi boş.</p>`;
+    if (!aislesHtml && marketAisle !== "all") {
+      const activeObj = window.MARKET_AISLES.find((a) => a.id === marketAisle);
+      container.innerHTML = `
+        <div class="empty-aisle-box">
+          <div class="card-title">${escapeHtml(activeObj?.name || "Bu kategori")} için henüz alışveriş listende ürün yok.</div>
+          <p class="card-subtitle">Katalogdan tek tıkla ekleyebilir veya yukarıdaki arama çubuğuna yazabilirsin.</p>
+          <button type="button" class="btn btn-dark btn-sm" data-open-catalog-aisle="${marketAisle}">
+            ${window.icon("plus", "ic ic-sm")} ${escapeHtml(activeObj?.name || "Kategori")} Ürünlerine Git
+          </button>
+        </div>
+      `;
+    } else {
+      container.innerHTML = aislesHtml || `<p class="card-subtitle">Alışveriş listesi boş.</p>`;
+    }
   }
 
-  function renderAisleFilterBar(containerId, activeAisle, dataAttr) {
+  function renderAisleFilterBar(containerId, activeAisle, dataAttr, countFn) {
     const allItems = Object.values(window.MARKET_ITEMS);
+    const totalLabel = countFn ? countFn(allItems) : `${allItems.length}`;
     const pills = [
-      `<button type="button" class="filter-pill ${activeAisle === "all" ? "active" : ""}" ${dataAttr}="all">Tümü (${allItems.length})</button>`,
+      `<button type="button" class="subtab-btn ${activeAisle === "all" ? "active" : ""}" ${dataAttr}="all">Tümü <span class="subtab-count">${totalLabel}</span></button>`,
       ...window.MARKET_AISLES.map((a) => {
-        const cnt = allItems.filter((i) => i.aisle === a.id).length;
-        return `<button type="button" class="filter-pill ${activeAisle === a.id ? "active" : ""}" ${dataAttr}="${a.id}">${window.icon(a.icon, "ic ic-sm")} ${a.name} (${cnt})</button>`;
+        const grp = allItems.filter((i) => i.aisle === a.id);
+        const lbl = countFn ? countFn(grp) : `${grp.length}`;
+        return `<button type="button" class="subtab-btn ${activeAisle === a.id ? "active" : ""}" ${dataAttr}="${a.id}">${window.icon(a.icon, "ic ic-sm")} ${a.name} <span class="subtab-count">${lbl}</span></button>`;
       })
     ];
     document.getElementById(containerId).innerHTML = pills.join("");
@@ -4439,36 +4566,65 @@ window.SofraEngine = (function () {
   }
 
   function renderPantry() {
-    renderAisleFilterBar("pantry-aisle-filters", pantryAisle, "data-pantry-aisle");
     const pantrySet = new Set(state.pantryIds || []);
+    renderAisleFilterBar(
+      "pantry-aisle-filters",
+      pantryAisle,
+      "data-pantry-aisle",
+      (grp) => `${grp.filter((i) => pantrySet.has(i.id)).length}/${grp.length}`
+    );
+
     const q = normalizeTr(pantryQuery);
+    const visibleAisles = pantryAisle === "all"
+      ? window.MARKET_AISLES
+      : window.MARKET_AISLES.filter((a) => a.id === pantryAisle);
 
-    const filtered = Object.values(window.MARKET_ITEMS).filter((it) => {
-      if (pantryAisle !== "all" && it.aisle !== pantryAisle) return false;
-      if (q && !normalizeTr(`${it.name} ${it.note}`).includes(q)) return false;
-      return true;
-    });
+    const groupsHtml = visibleAisles
+      .map((aisle) => {
+        const items = Object.values(window.MARKET_ITEMS).filter((it) => {
+          if (it.aisle !== aisle.id) return false;
+          if (q && !normalizeTr(`${it.name} ${it.note}`).includes(q)) return false;
+          return true;
+        });
+        if (!items.length) return "";
 
-    // Evde olanları üste al
-    filtered.sort((a, b) => Number(pantrySet.has(b.id)) - Number(pantrySet.has(a.id)));
+        items.sort((a, b) => Number(pantrySet.has(b.id)) - Number(pantrySet.has(a.id)));
+        const inCount = items.filter((i) => pantrySet.has(i.id)).length;
 
-    const grid = document.getElementById("pantry-grid");
-    grid.innerHTML = filtered
-      .map((item) => {
-        const active = pantrySet.has(item.id);
+        const tiles = items
+          .map((item) => {
+            const active = pantrySet.has(item.id);
+            return `
+              <div class="pantry-tile ${active ? "active" : ""}" data-pantry-card="${item.id}">
+                <div>
+                  <div style="font-weight:600;font-size:13px">${escapeHtml(item.name)}</div>
+                  <div class="card-subtitle tabular">${item.packLabel} · ${item.priceEco} ₺${item.note ? ` · ${escapeHtml(item.note)}` : ""}</div>
+                </div>
+                <span class="pantry-indicator">
+                  ${active ? window.icon("check", "ic ic-sm") : window.icon("plus", "ic ic-sm")}
+                </span>
+              </div>
+            `;
+          })
+          .join("");
+
         return `
-          <div class="pantry-tile ${active ? "active" : ""}" data-pantry-card="${item.id}">
-            <div>
-              <div style="font-weight:600;font-size:13px">${escapeHtml(item.name)}</div>
-              <div class="card-subtitle tabular">${item.packLabel} · ${item.priceEco} ₺</div>
+          <div class="pantry-group">
+            <div class="pantry-group-head">
+              <span style="display:inline-flex;align-items:center;gap:7px">
+                ${window.icon(aisle.icon, "ic ic-sm")}
+                ${aisle.name}
+              </span>
+              <span class="card-subtitle tabular">${inCount} / ${items.length} evde</span>
             </div>
-            <span class="pantry-indicator">
-              ${active ? window.icon("check", "ic ic-sm") : window.icon("plus", "ic ic-sm")}
-            </span>
+            <div class="pantry-grid" style="margin-top:0">${tiles}</div>
           </div>
         `;
       })
       .join("");
+
+    document.getElementById("pantry-grid").innerHTML =
+      groupsHtml || `<p class="card-subtitle">Aramana uygun ürün bulunamadı.</p>`;
   }
 
   function renderQuickAddAutocomplete(queryText) {
@@ -4831,6 +4987,21 @@ window.SofraEngine = (function () {
       // Close autocomplete on outside click
       if (!e.target.closest(".quick-add-wrap")) {
         document.getElementById("quick-add-suggestions")?.classList.add("hidden");
+      }
+
+      const mktAisleBtn = e.target.closest("[data-market-aisle]");
+      if (mktAisleBtn) {
+        marketAisle = mktAisleBtn.dataset.marketAisle;
+        renderMarket();
+        return;
+      }
+
+      const openCatAisle = e.target.closest("[data-open-catalog-aisle]");
+      if (openCatAisle) {
+        catalogAisle = openCatAisle.dataset.openCatalogAisle;
+        switchShopSubTab("katalog");
+        renderCatalog();
+        return;
       }
 
       const catAisleBtn = e.target.closest("[data-catalog-aisle]");
